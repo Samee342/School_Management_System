@@ -1,0 +1,95 @@
+.plans-page {
+  --plan-gap: clamp(14px, 1.35vw, 22px);
+  --plan-padding: clamp(14px, 1.3vw, 20px);
+  display: grid;
+  gap: var(--plan-gap);
+  font-size: clamp(13px, 1.15vw, 16px);
+}
+
+.plans-page > .page-heading { margin: 0; }
+.plans-page .page-heading h1 { font-size: clamp(28px, 2.5vw, 38px); }
+.plans-page .page-heading p { font-size: clamp(13px, 1.2vw, 18px); }
+
+.reseller-plan {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.48fr) auto;
+  align-items: center;
+  gap: clamp(13px, 1.65vw, 25px);
+  padding: var(--plan-padding);
+}
+.reseller-plan-details { display: flex; align-items: center; gap: clamp(11px, 1.4vw, 21px); }
+.plan-icon { display: grid; flex: none; place-items: center; width: clamp(44px, 4vw, 58px); aspect-ratio: 1; border-radius: 9px; background: var(--cream); color: #cf5100; }
+.reseller-plan-details .plan-icon { width: clamp(50px, 5vw, 74px); }
+.reseller-plan-details p, .school-plan-heading p { color: var(--muted); }
+.reseller-plan-details h2 { margin: 2px 0 3px; font-size: clamp(20px, 1.8vw, 28px); line-height: 1.1; letter-spacing: -.4px; }
+.reseller-plan-usage, .reseller-plan-action { padding-inline-start: clamp(13px, 1.65vw, 25px); border-inline-start: 1px solid var(--line); }
+.reseller-plan-usage > p { margin-bottom: 8px; font-size: clamp(17px, 1.45vw, 23px); font-weight: 500; }
+.reseller-plan-action { display: grid; align-items: center; align-self: stretch; }
+.reseller-plan-action .primary-button { min-height: 42px; padding-inline: clamp(12px, 1.5vw, 23px); font-size: clamp(14px, 1.2vw, 18px); }
+.reseller-plan-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 1.35vw, 20px); }
+.reseller-plan-meter .license-progress { height: clamp(14px, 1.3vw, 20px); }
+.license-available { color: #087626; }
+
+.license-progress { display: block; width: 100%; height: clamp(9px, .95vw, 14px); overflow: hidden; border: 0; border-radius: 99px; appearance: none; background: #fbe6d2; color: var(--orange); }
+.license-progress::-webkit-progress-bar { border-radius: 99px; background: #fbe6d2; }
+.license-progress::-webkit-progress-value { border-radius: 99px; background: linear-gradient(90deg, #eb5800, #ea6400); }
+.license-progress::-moz-progress-bar { border-radius: 99px; background: linear-gradient(90deg, #eb5800, #ea6400); }
+
+.school-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--plan-gap); }
+.school-plan { display: flex; flex-direction: column; gap: clamp(11px, 1.1vw, 17px); padding: var(--plan-padding); }
+.school-plan-heading { display: flex; align-items: center; gap: clamp(10px, 1.1vw, 17px); }
+.school-plan-heading h2 { margin-bottom: 4px; font-size: clamp(19px, 1.65vw, 26px); line-height: 1.12; letter-spacing: -.4px; }
+.school-plan-heading p { font-size: .94em; line-height: 1.32; }
+.school-plan-price { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; padding: 8px 10px; border-radius: 7px; background: var(--cream); font-weight: 600; }
+.school-plan-price strong { color: var(--orange-text); font-size: clamp(16px, 1.32vw, 21px); white-space: nowrap; }
+.school-plan-features { display: grid; flex: 1; align-content: start; gap: 6px; margin: 0; padding: 0 5px; list-style: none; }
+.school-plan-features li { display: flex; align-items: start; gap: 8px; line-height: 1.33; }
+.school-plan-features svg { flex: none; margin-top: 1px; color: #d35400; }
+.school-plan-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.school-plan-details div { padding-inline: 5px; }
+.school-plan-details div + div { padding-inline-start: clamp(10px, 2vw, 29px); border-inline-start: 1px solid var(--line); }
+.school-plan-details dt { color: var(--muted); font-size: .9em; }
+.school-plan-details dd { margin-top: 3px; font-size: clamp(16px, 1.3vw, 21px); font-weight: 700; }
+
+.allocation-panel { padding: var(--plan-padding); }
+.allocation-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 7px 16px; margin-bottom: 11px; }
+.allocation-heading h2 { font-size: clamp(18px, 1.6vw, 25px); line-height: 1.2; letter-spacing: -.4px; }
+.allocation-heading p { color: var(--muted); }
+.allocation-heading time { margin-inline-start: 3px; color: #121522; font-weight: 700; }
+.allocation-scroll { border-radius: 7px; }
+.allocation-table { width: 100%; min-width: 650px; border-spacing: 0; text-align: left; }
+.allocation-table th, .allocation-table td { padding: 8px clamp(9px, 1vw, 16px); vertical-align: middle; }
+.allocation-table thead, .allocation-table tfoot { background: var(--cream); }
+.allocation-table thead th { white-space: nowrap; }
+.allocation-table tbody th { font-weight: 500; }
+.allocation-table tbody th, .allocation-table tbody td { border-bottom: 1px solid var(--line); }
+.allocation-table tbody tr:last-child th, .allocation-table tbody tr:last-child td { border: 0; }
+.allocation-table th:first-child { width: 20%; }
+.allocation-table td:last-child { width: 10%; }
+.allocation-table tfoot { font-weight: 700; }
+.allocation-utilization { display: grid; grid-template-columns: auto minmax(85px, 1fr); align-items: center; gap: clamp(9px, 1.5vw, 23px); }
+.allocation-utilization span { min-width: 15ch; white-space: nowrap; }
+.allocation-overage { display: block; color: var(--orange-text); }
+
+.license-request-dialog { width: min(440px, calc(100% - 28px)); padding: 20px; border: 1px solid var(--line); border-radius: 11px; color: inherit; box-shadow: 0 14px 48px #15192342; }
+.license-request-dialog::backdrop { background: #14192278; }
+.license-request-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.license-request-dialog h2 { font-size: 21px; }
+.license-request-dialog header + p { margin: 3px 0 17px; color: var(--muted); font-size: 13px; }
+.license-request-dialog form, .license-request-dialog label { display: grid; gap: 6px; }
+.license-request-dialog form { gap: 13px; }
+.license-request-dialog label { font-size: 13px; font-weight: 650; }
+.license-request-dialog select, .license-request-dialog input { width: 100%; min-height: 36px; padding: 6px 9px; border: 1px solid #d9d4d0; border-radius: 6px; background: #fff; color: inherit; font-weight: 400; }
+
+@media (max-width: 1050px) {
+  .school-plans { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+  .reseller-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .reseller-plan-action { grid-column: 1 / -1; justify-self: end; padding-inline-start: 0; border: 0; }
+}
+
+@media (max-width: 540px) {
+  .reseller-plan { grid-template-columns: minmax(0, 1fr); }
+  .reseller-plan-usage { padding: 11px 0 0; border: 0; border-top: 1px solid var(--line); }
+  .reseller-plan-action { grid-column: auto; justify-self: stretch; }
+  .allocation-panel { padding: 11px; }
+}

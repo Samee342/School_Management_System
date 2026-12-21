@@ -1,0 +1,13 @@
+.platform-period { min-width: 112px; color: inherit; }
+.platform-overview .admin-table { min-width: 0; }
+.platform-plan-price { display: block; margin-top: 8px; color: var(--orange-dark); font-size: clamp(22px, 2vw, 30px); line-height: 1.2; }
+.platform-plan ul { display: grid; gap: 6px; min-height: 90px; margin: 14px 0; padding: 0; list-style: none; font-size: 13px; }
+.platform-plan li { display: flex; align-items: flex-start; gap: 7px; }
+.platform-plan li svg { flex: none; color: var(--orange-dark); }
+.platform-plan .admin-details { margin-bottom: 9px; }
+.platform-utilization { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 3px 10px; padding: 4px 0; font-size: 13px; }
+.platform-utilization progress { grid-column: 1 / -1; }
+.platform-maintenance { display: flex; align-items: center; gap: 8px; }
+.brand strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.notification-panel li a { padding-inline: 1px; white-space: normal; }
+@media (max-width: 525px) { .platform-period { min-width: 84px; } }

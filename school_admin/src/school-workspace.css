@@ -1,0 +1,17 @@
+.admin-chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.admin-chip-grid > * { padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: #faf7f4; font-size: 13px; }
+.admin-chip-grid small { display: block; margin-top: 5px; color: var(--muted); line-height: 1.35; }
+.admin-card-toolbar { margin-bottom: 10px; }
+.admin-score { max-width: 98px; }
+.admin-brand-preview { overflow: hidden; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.admin-brand-preview > strong { font-size: 18px; }
+.admin-brand-preview p { margin: 3px 0 12px; color: var(--muted); font-size: 13px; }
+.admin-brand-preview > span { display: inline-block; padding: 6px 11px; border-radius: 6px; background: var(--school-preview); color: white; }
+.admin-brand-preview > div { margin-top: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 7px; }
+.school-event-list { margin: 0; padding: 0; list-style: none; }
+.school-event-list > li { display: flex; align-items: center; gap: 10px; min-height: 53px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.school-event-list > li:last-child { border-bottom: 0; }
+.school-event-list time { flex: none; padding: 8px; border-radius: 7px; background: var(--cream); color: var(--orange-dark); font-weight: 650; }
+.school-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.school-overview .admin-table { min-width: 0; }
+.brand strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
