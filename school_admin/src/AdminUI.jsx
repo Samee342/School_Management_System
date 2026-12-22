@@ -6,9 +6,13 @@ import {
   Download,
   Menu,
   PanelLeftClose,
+  UsersRound,
   Plus,
   Search,
   X,
+  BookOpen,
+  Bus,
+  CalendarCheck,
 } from "lucide-react";
 import "./admin-pages.css";
 
@@ -109,7 +113,7 @@ export function AdminHeading({ title, description, action, onAction }) {
   );
 }
 
-export function AdminMetrics({ items }) {
+export function AdminMetrics({ items = [] }) {
   return (
     <div
       className="admin-metrics"
@@ -245,21 +249,27 @@ export function AdminDirectory({
   const [search, setSearch] = useState("");
   const [activeFilters, setFilters] = useState({});
   const [page, setPage] = useState(1);
+
   const query = search.trim().toLowerCase();
-  const matched = rows.filter(
-    (row) =>
-      (!query ||
-        columns.some(({ value }) =>
-          String(value(row) ?? "")
-            .toLowerCase()
-            .includes(query),
-        )) &&
-      filters.every(
-        ({ key, value }) =>
-          !activeFilters[key] ||
-          String(value ? value(row) : row[key]) === activeFilters[key],
-      ),
-  );
+
+  const matched = rows.filter((row) => {
+    const matchesSearch =
+      !query ||
+      columns.some(({ value }) =>
+        String(value(row) ?? "")
+          .toLowerCase()
+          .includes(query),
+      );
+
+    const matchesFilters = filters.every(({ key, value }) => {
+      if (!activeFilters[key]) return true;
+
+      return String(value ? value(row) : row[key]) === activeFilters[key];
+    });
+
+    return matchesSearch && matchesFilters;
+  });
+
   const pages = Math.max(1, Math.ceil(matched.length / pageSize));
   const current = Math.min(page, pages);
   const offset = (current - 1) * pageSize;
@@ -282,6 +292,7 @@ export function AdminDirectory({
             }}
           />
         </label>
+
         {filters.map(({ key, label, options }) => (
           <select
             key={key}
@@ -289,23 +300,33 @@ export function AdminDirectory({
             aria-label={label}
             value={activeFilters[key] ?? ""}
             onChange={(event) => {
-              setFilters({ ...activeFilters, [key]: event.target.value });
+              const nextValue = event.target.value;
+
+              setFilters((prev) => ({
+                ...prev,
+                [key]: nextValue,
+                ...(key === "grade" ? { section: "" } : {}),
+              }));
+
               setPage(1);
             }}
           >
             <option value="">All {label.toLowerCase()}</option>
+
             {options.map((option) => {
-              const [key, text] = Array.isArray(option)
+              const [optionKey, optionText] = Array.isArray(option)
                 ? option
                 : [option, option];
+
               return (
-                <option key={key} value={key}>
-                  {text}
+                <option key={optionKey} value={optionKey}>
+                  {optionText}
                 </option>
               );
             })}
           </select>
         ))}
+
         <button
           className="secondary-button"
           type="button"
@@ -317,6 +338,7 @@ export function AdminDirectory({
         >
           Reset
         </button>
+
         {filename && (
           <button
             className="secondary-button admin-export"
@@ -329,17 +351,20 @@ export function AdminDirectory({
           </button>
         )}
       </div>
+
       <AdminTable
         label={label}
         columns={columns}
         rows={visible}
         actions={actions}
       />
+
       <div className="admin-pagination">
         <p aria-live="polite">
           Showing {matched.length ? offset + 1 : 0}–{offset + visible.length} of{" "}
           {matched.length} records
         </p>
+
         <div>
           <button
             className="secondary-button"
@@ -350,9 +375,11 @@ export function AdminDirectory({
           >
             <ChevronLeft size={16} />
           </button>
+
           <span>
             {current} / {pages}
           </span>
+
           <button
             className="secondary-button"
             type="button"
@@ -584,6 +611,30 @@ export function useAdminStore(key, seed) {
 export const readHash = () =>
   typeof location === "undefined" ? "" : location.hash.slice(1);
 
+/* ------------------------------------------------------------------ */
+/* Sidebar dropdown config                                             */
+/* ------------------------------------------------------------------ */
+
+const NAV_DROPDOWNS = [
+  {
+    key: "members",
+    title: "School Members",
+    icon: UsersRound,
+    ids: ["students", "guardians", "staff"],
+  },
+  {
+    key: "academic",
+    title: "Academic Operations",
+    icon: BookOpen,
+    ids: ["academic", "attendance", "timetable", "exams"],
+  },
+  {
+    key: "services",
+    title: "School Services",
+    icon: Bus,
+    ids: ["library", "transport", "hostel"],
+  },
+];
 export function AdminShell({
   groups,
   brand,
@@ -602,14 +653,33 @@ export function AdminShell({
   );
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openMenus, setOpenMenus] = useState({});
+
   const toggle = useRef(null);
   const close = useRef(null);
   const wasOpen = useRef(false);
+  const userToggled = useRef(false);
+
+  const activeId = aliases?.[route] ?? route;
   const navigation = groups.flatMap(({ links }) => links);
-  const section =
-    navigation.find(({ id }) => id === (aliases?.[route] ?? route)) ??
-    navigation[0];
+  const section = navigation.find(({ id }) => id === activeId) ?? navigation[0];
   const expanded = mobile ? drawerOpen : desktopOpen;
+
+  const allLinks = navigation;
+
+  const toggleMenu = (key) => {
+    userToggled.current = true;
+    setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  useEffect(() => {
+    if (userToggled.current) return;
+    const next = {};
+    for (const drop of NAV_DROPDOWNS) {
+      next[drop.key] = drop.ids.includes(activeId);
+    }
+    setOpenMenus(next);
+  }, [activeId]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)");
@@ -644,6 +714,56 @@ export function AdminShell({
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [drawerOpen]);
+
+  const renderDropdown = (drop) => {
+    const subLinks = allLinks.filter(({ id }) => drop.ids.includes(id));
+    if (!subLinks.length) return null;
+
+    const isOpen = Boolean(openMenus[drop.key]);
+    const hasActiveChild = drop.ids.includes(activeId);
+    const DropdownIcon = drop.icon;
+
+    return (
+      <div className="admin-nav-dropdown" key={drop.key}>
+        <button
+          type="button"
+          className="admin-nav-group-toggle"
+          data-active={hasActiveChild || undefined}
+          onClick={() => toggleMenu(drop.key)}
+          aria-expanded={isOpen}
+        >
+          <DropdownIcon size={17} aria-hidden="true" />
+          <span>{drop.title}</span>
+          {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+        </button>
+
+        {isOpen && (
+          <div className="admin-nav-submenu">
+            {subLinks.map(({ id, label, icon: SubIcon }) => {
+              const Icon = SubIcon ?? CalendarCheck;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={id === section.id ? "page" : undefined}
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  {label}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Helper: does this id belong to any dropdown, and is it the FIRST id of
+  // that dropdown? Only render the dropdown on its first id.
+  const dropdownForId = (id) => NAV_DROPDOWNS.find((d) => d.ids.includes(id));
+
+  const renderedDropdowns = new Set();
 
   return (
     <div
@@ -687,17 +807,30 @@ export function AdminShell({
           {groups.map(({ label, links }, index) => (
             <div className="admin-nav-group" key={label ?? index}>
               {label && <p>{label}</p>}
-              {links.map(({ id, label, icon: Icon }) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  aria-current={id === section.id ? "page" : undefined}
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {label}
-                </a>
-              ))}
+
+              {links.map(({ id, label, icon: Icon }) => {
+                const drop = dropdownForId(id);
+
+                // Not part of any dropdown → render as a normal link
+                if (!drop) {
+                  return (
+                    <a
+                      key={id}
+                      href={`#${id}`}
+                      aria-current={id === section.id ? "page" : undefined}
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                      {label}
+                    </a>
+                  );
+                }
+
+                // Part of a dropdown → render the dropdown once, skip the rest
+                if (renderedDropdowns.has(drop.key)) return null;
+                renderedDropdowns.add(drop.key);
+                return renderDropdown(drop);
+              })}
             </div>
           ))}
         </nav>

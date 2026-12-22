@@ -193,15 +193,25 @@
   opacity: 0.44;
   cursor: default;
 }
+/* Ensure the modal dialog is always centered */
 .admin-dialog {
-  width: min(570px, calc(100% - 26px));
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  max-width: min(570px, calc(100% - 26px));
   max-height: calc(100% - 28px);
-  padding: 19px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: #111421;
-  box-shadow: 0 14px 44px #19192346;
+  /* Remove the width line if you already set max-width above */
+  width: auto;
 }
+
+/* When open via showModal(), browser sets display: block; keep it centered */
+.admin-dialog[open] {
+  display: block;
+  margin: auto;
+  padding: 10px 10px;
+}
+
+/* Backdrop stays full-screen */
 .admin-dialog::backdrop {
   background: #14192280;
 }
@@ -415,7 +425,9 @@
   font-size: 11px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .attendance-choice input {
@@ -465,4 +477,89 @@
 .attendance-choice:focus-within {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
+}
+/* ---------- Sidebar nav: single font-size + consistent active color ---------- */
+.admin-nav {
+  font-size: 13px;
+  line-height: 1.16;
+  /* Single source of truth for the active-page accent.
+     Change these two values and every active state (link, toggle, submenu)
+     follows. */
+  --nav-active-bg: #fde7d6;
+  --nav-active-fg: #c84d00;
+  --nav-hover-bg: rgba(223, 108, 0, 0.08);
+}
+
+.admin-nav .admin-nav-group a,
+.admin-nav .admin-nav-group-toggle,
+.admin-nav .admin-nav-submenu a {
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 33px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  white-space: normal;
+  line-height: 1.16;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Dropdown toggle */
+.admin-nav .admin-nav-group-toggle {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-weight: inherit;
+}
+
+.admin-nav .admin-nav-group-toggle:hover,
+.admin-nav .admin-nav-group-toggle:focus-visible,
+.admin-nav .admin-nav-group a:hover,
+.admin-nav .admin-nav-group a:focus-visible,
+.admin-nav .admin-nav-submenu a:hover,
+.admin-nav .admin-nav-submenu a:focus-visible {
+  background: var(--nav-hover-bg);
+}
+
+/* Active states — all three use the same orange */
+.admin-nav .admin-nav-group-toggle[data-active],
+.admin-nav .admin-nav-group-toggle[aria-expanded="true"][data-active],
+.admin-nav .admin-nav-submenu a[aria-current="page"],
+.admin-nav .admin-nav-group a[aria-current="page"] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-fg);
+  font-weight: 600;
+}
+
+.admin-nav .admin-nav-group-toggle > span {
+  flex: 1;
+}
+
+/* Dropdown container */
+.admin-nav .admin-nav-dropdown {
+  display: grid;
+  gap: 1px;
+}
+
+/* Submenu */
+.admin-nav .admin-nav-submenu {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 6px 14px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+.admin-nav .admin-nav-submenu a {
+  min-height: 31px;
 }
