@@ -74,9 +74,24 @@ const navigation = [
           },
         ],
       },
-      { label: "Fees & Finance", path: "/admin/fees", icon: Coins },
-      { label: "Accounting", path: "/admin/accounts", icon: BarChart3 },
-      { label: "HR & Payroll", path: "/admin/payroll", icon: Wallet },
+      {
+        label: "Finance & Accounts",
+        icon: Coins,
+        children: [
+          { label: "Fees & Finance", path: "/admin/fees", icon: Coins },
+          {
+            label: "School Expenses",
+            path: "/admin/accounts",
+            icon: BarChart3,
+          },
+          { label: "HR & Payroll", path: "/admin/payroll", icon: Wallet },
+          {
+            label: "Inventory & Assets",
+            path: "/admin/inventory",
+            icon: Warehouse,
+          },
+        ],
+      },
       {
         label: "School Services",
         icon: House,
@@ -85,11 +100,6 @@ const navigation = [
           { label: "Transport", path: "/admin/transport", icon: BusFront },
           { label: "Hostel", path: "/admin/hostel", icon: House },
         ],
-      },
-      {
-        label: "Inventory & Assets",
-        path: "/admin/inventory",
-        icon: Warehouse,
       },
     ],
   },
