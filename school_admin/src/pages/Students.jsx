@@ -310,15 +310,6 @@ export function Students({ db, showDialog, commit, notify }) {
             ))}
           </select>
         </div>
-
-        <button
-          type="button"
-          onClick={openSectionManager}
-          className="text-white flex items-center bg-red-500 border border-slate-200 px-3 py-2 rounded-xl hover:bg-red-600 "
-        >
-          <Plus size={16} />
-          Manage sections
-        </button>
       </div>
     </SchoolRecords>
   );

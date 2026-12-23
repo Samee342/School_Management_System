@@ -71,18 +71,26 @@ export function editSchoolRecord(key, db, showDialog, commit, row) {
 
 export function columnsFor(key, db) {
   const { fields, hidden = [] } = schoolSections[key];
+
+  const extraColumns =
+    key === "staff"
+      ? [column("Phone No.", "phone"), column("Address", "address")]
+      : [];
+
   return [
     column("ID", "id"),
     ...fields
       .filter(({ name }) => !hidden.includes(name))
       .map(({ name, label, lookup, type, currency }) => {
         if (name === "status") return statusColumn();
+
         return column(
           label,
           lookup ? (row) => lookup(db, row[name]) : name,
           type === "date" ? date : currency ? money : undefined,
         );
       }),
+    ...extraColumns,
   ];
 }
 
@@ -118,11 +126,12 @@ export function SchoolRecords({
   rowActions,
   children,
   rows,
+  onSelect,
+  selectedId, // <-- ADD THIS
 }) {
   const spec = schoolSections[type];
 
-  const edit = (row) =>
-    editSchoolRecord(type, db, showDialog, commit, row);
+  const edit = (row) => editSchoolRecord(type, db, showDialog, commit, row);
 
   function actions(row) {
     const editButton = action("Edit", () => edit(row));
@@ -138,9 +147,7 @@ export function SchoolRecords({
         onAction={() => edit()}
       />
 
-      {metrics?.length > 0 && (
-        <AdminMetrics items={metrics} />
-      )}
+      {metrics?.length > 0 && <AdminMetrics items={metrics} />}
 
       {children}
 
@@ -151,11 +158,13 @@ export function SchoolRecords({
         filters={type === "students" ? [] : schoolFilters(type, db)}
         filename={`school-${type}`}
         actions={actions}
+        onRowClick={onSelect}
+        selectedId={selectedId} // ADD THIS
+        // <-- ADD THIS
       />
     </div>
   );
 }
-
 
 export function invoiceColumns(db) {
   const today = snapshotDate(db.year);

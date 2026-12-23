@@ -563,3 +563,161 @@
 .admin-nav .admin-nav-submenu a {
   min-height: 31px;
 }
+
+.student-search-control {
+  position: relative;
+  width: 100%;
+}
+
+.student-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.student-search-input-wrap > svg {
+  position: absolute;
+  left: 12px;
+  color: #888;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.student-search-input-wrap input {
+  width: 100%;
+  padding-left: 38px;
+  padding-right: 38px;
+}
+
+.student-search-clear {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.student-search-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.student-search-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  text-align: left;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+}
+
+.student-search-option:last-child {
+  border-bottom: 0;
+}
+
+.student-search-option:hover {
+  background: #fff8ed;
+}
+
+.student-search-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff0d9;
+  color: #a65b12;
+  font-weight: 600;
+}
+
+.student-search-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.student-search-info strong {
+  font-size: 13px;
+  color: #252525;
+}
+
+.student-search-info small {
+  font-size: 11px;
+  color: #777;
+}
+
+.student-search-empty {
+  padding: 15px;
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  text-align: center;
+}
+
+.student-search-selected {
+  margin: 7px 0 0;
+  color: #777;
+  font-size: 12px;
+}
+/* Dark sidebar scrollbar */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #0f172a;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+.admin-table tbody tr.admin-clickable-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.admin-table tbody tr.admin-clickable-row:hover {
+  background-color: #f5d58a;
+}
+
+.admin-table tbody tr.admin-clickable-row[data-selected="true"] {
+  background-color: #b77908;
+}
+
+.admin-table tbody tr.admin-clickable-row[data-selected="true"] th,
+.admin-table tbody tr.admin-clickable-row[data-selected="true"] td {
+  color: #B0B0B0;
+  font-weight: 600;
+}
+
+.admin-table tbody tr.admin-clickable-row[data-selected="true"] .admin-status {
+  color: inherit;
+}

@@ -15,6 +15,7 @@ import { AdminDialog, date, useAdminStore } from "./AdminUI";
 import { SchoolPage } from "./SchoolPages";
 import { seedSchool } from "./school-model";
 import { currentYear, previousYear } from "./school-data";
+import TransportDetails from "./pages/RouteDetailsPage"; // <-- ADD (adjust path to match where you put the details page)
 
 import "./styles.css";
 import "./school-workspace.css";
@@ -138,6 +139,23 @@ function SchoolPageRoute() {
 }
 
 // --------------------------------------------------
+// TRANSPORT DETAILS ROUTE  (NEW)
+// --------------------------------------------------
+
+function TransportDetailsRoute() {
+  const { routeId } = useParams();
+  const { db } = useSchoolWorkspace();
+
+  const route = db.transport.find((r) => r.id === routeId);
+
+  if (!route) {
+    return <Navigate to="/admin/transport" replace />;
+  }
+
+  return <TransportDetails db={db} route={route} />;
+}
+
+// --------------------------------------------------
 // SCHOOL WORKSPACE
 // --------------------------------------------------
 
@@ -175,6 +193,11 @@ function SchoolWorkspace() {
       <Routes>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
+
+          <Route
+            path="transport/:routeId"
+            element={<TransportDetailsRoute />}
+          />
 
           <Route path=":pageId" element={<SchoolPageRoute />} />
         </Route>

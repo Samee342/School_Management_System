@@ -18,19 +18,23 @@ import "./admin-pages.css";
 
 export const number = (value) => Number(value).toLocaleString("en-US");
 export const money = (value) => `NPR ${number(value)}`;
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
+
 export const date = (value) =>
   value ? dateFormat.format(new Date(value)) : "—";
+
 export const column = (label, key, render) => ({
   label,
   value: typeof key === "function" ? key : (row) => row[key],
   render,
 });
+
 export const statusColumn = (label = "Status", key = "status") =>
   column(label, key, (value) => <Status value={value} />);
 
@@ -52,6 +56,7 @@ const positive = [
   "Available",
   "Posted",
 ];
+
 const warning = [
   "Pending",
   "Partial",
@@ -69,6 +74,7 @@ const warning = [
   "Due",
   "Invited",
 ];
+
 const negative = [
   "Suspended",
   "Rejected",
@@ -89,6 +95,7 @@ export function Status({ value }) {
       : negative.includes(value)
         ? "negative"
         : "neutral";
+
   return (
     <span className="admin-status" data-tone={tone}>
       {value}
@@ -103,6 +110,7 @@ export function AdminHeading({ title, description, action, onAction }) {
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>
+
       {action && (
         <button className="primary-button" type="button" onClick={onAction}>
           <Plus size={17} aria-hidden="true" />
@@ -127,6 +135,7 @@ export function AdminMetrics({ items = [] }) {
               <Icon size={24} aria-hidden="true" />
             </div>
           )}
+
           <div className="metric-body">
             <h2>{label}</h2>
             <strong>{value}</strong>
@@ -149,8 +158,14 @@ export function AdminCard({ heading, action, children, className = "" }) {
     </section>
   );
 }
-
-export function AdminTable({ label, rows, columns, actions }) {
+export function AdminTable({
+  label,
+  rows,
+  columns,
+  actions,
+  onRowClick,
+  selectedId,
+}) {
   return (
     <div
       className="card table-scroll admin-table-wrap"
@@ -169,16 +184,26 @@ export function AdminTable({ label, rows, columns, actions }) {
             {actions && <th scope="col">Actions</th>}
           </tr>
         </thead>
+
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <tr
+              key={row.id}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              className={onRowClick ? "admin-clickable-row" : undefined}
+              data-selected={
+                String(row.id) === String(selectedId) ? "true" : undefined
+              }
+            >
               {columns.map(({ label, value, render }, index) => {
                 const raw = value(row);
+
                 const text = render
                   ? render(raw, row)
                   : raw === "" || raw == null
                     ? "—"
                     : raw;
+
                 return index === 0 ? (
                   <th scope="row" key={label}>
                     {text}
@@ -187,13 +212,15 @@ export function AdminTable({ label, rows, columns, actions }) {
                   <td key={label}>{text}</td>
                 );
               })}
+
               {actions && (
-                <td>
+                <td onClick={(e) => e.stopPropagation()}>
                   <div className="admin-row-actions">{actions(row)}</div>
                 </td>
               )}
             </tr>
           ))}
+
           {!rows.length && (
             <tr>
               <td
@@ -215,6 +242,7 @@ export function exportRecords(filename, columns, rows) {
     columns.map(({ label }) => label),
     ...rows.map((row) => columns.map(({ value }) => value(row))),
   ];
+
   const csv = values
     .map((row) =>
       row
@@ -226,13 +254,16 @@ export function exportRecords(filename, columns, rows) {
         .join(","),
     )
     .join("\r\n");
+
   const url = URL.createObjectURL(
     new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
   );
+
   const link = document.createElement("a");
   link.href = url;
   link.download = `${filename}.csv`;
   link.click();
+
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -245,6 +276,8 @@ export function AdminDirectory({
   placeholder = "Search records",
   filename,
   pageSize = 8,
+  onRowClick, // <-- ADD
+  selectedId, // ADD THIS
 }) {
   const [search, setSearch] = useState("");
   const [activeFilters, setFilters] = useState({});
@@ -280,6 +313,7 @@ export function AdminDirectory({
       <div className="admin-toolbar">
         <label className="admin-search">
           <Search size={16} aria-hidden="true" />
+
           <input
             className="admin-control"
             aria-label={placeholder}
@@ -357,6 +391,9 @@ export function AdminDirectory({
         columns={columns}
         rows={visible}
         actions={actions}
+        onRowClick={onRowClick}
+        selectedId={selectedId}
+        // <-- ADD
       />
 
       <div className="admin-pagination">
@@ -395,6 +432,131 @@ export function AdminDirectory({
   );
 }
 
+/* --------------------------------------------------
+   SEARCHABLE STUDENT FIELD
+-------------------------------------------------- */
+
+function StudentSearchField({ field }) {
+  const { name, label, options = [], value, required = true } = field;
+
+  const [selectedId, setSelectedId] = useState(value ?? "");
+  const [query, setQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+
+  const selectedStudent = options.find((student) => student.id === selectedId);
+
+  const filteredStudents = options
+    .filter((student) => {
+      const search = query.trim().toLowerCase();
+
+      if (!search) return true;
+
+      return [student.name, student.id, student.grade, student.section].some(
+        (item) =>
+          String(item ?? "")
+            .toLowerCase()
+            .includes(search),
+      );
+    })
+    .slice(0, 8);
+
+  return (
+    <div className="admin-field admin-field-wide student-search-field">
+      <span>{label}</span>
+
+      <div className="student-search-control">
+        <div className="student-search-input-wrap">
+          <Search size={17} aria-hidden="true" />
+
+          <input
+            className="admin-control"
+            type="search"
+            placeholder="Search by student name or ID..."
+            value={isOpen ? query : (selectedStudent?.name ?? "")}
+            onFocus={() => {
+              setQuery("");
+              setIsOpen(true);
+            }}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setIsOpen(true);
+              setSelectedId("");
+            }}
+            aria-label={label}
+            aria-expanded={isOpen}
+            autoComplete="off"
+          />
+
+          {(selectedId || query) && (
+            <button
+              type="button"
+              className="student-search-clear"
+              aria-label="Clear student selection"
+              onClick={() => {
+                setSelectedId("");
+                setQuery("");
+                setIsOpen(true);
+              }}
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        {isOpen && (
+          <div className="student-search-results">
+            {filteredStudents.length > 0 ? (
+              filteredStudents.map((student) => (
+                <button
+                  type="button"
+                  key={student.id}
+                  className="student-search-option"
+                  onClick={() => {
+                    setSelectedId(student.id);
+                    setQuery("");
+                    setIsOpen(false);
+                  }}
+                >
+                  <span className="student-search-avatar">
+                    {student.name?.charAt(0)?.toUpperCase() || "S"}
+                  </span>
+
+                  <span className="student-search-info">
+                    <strong>{student.name}</strong>
+                    <small>
+                      {student.id} · {student.grade} · Section {student.section}
+                    </small>
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="student-search-empty">No students found.</p>
+            )}
+          </div>
+        )}
+
+        <input
+          type="hidden"
+          name={name}
+          value={selectedId}
+          required={required}
+        />
+
+        {selectedStudent && !isOpen && (
+          <p className="student-search-selected">
+            Selected: {selectedStudent.id} · {selectedStudent.grade} · Section{" "}
+            {selectedStudent.section}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------
+   ADMIN FIELD
+-------------------------------------------------- */
+
 export function AdminField({ field }) {
   const {
     name,
@@ -409,19 +571,26 @@ export function AdminField({ field }) {
     wide,
     readOnly,
   } = field;
-  if (type === "checkbox")
+
+  if (type === "student-search") {
+    return <StudentSearchField field={field} />;
+  }
+
+  if (type === "checkbox") {
     return (
       <label className="admin-check">
         <input type="checkbox" name={name} defaultChecked={value} />
         <span>{label}</span>
       </label>
     );
+  }
 
   return (
     <label
       className={`admin-field${wide || type === "textarea" ? " admin-field-wide" : ""}`}
     >
       <span>{label}</span>
+
       {options ? (
         <select
           className="admin-control"
@@ -432,10 +601,12 @@ export function AdminField({ field }) {
           {value == null && (
             <option value="">Select {label.toLowerCase()}</option>
           )}
+
           {options.map((option) => {
             const [id, text] = Array.isArray(option)
               ? option
               : [option, option];
+
             return (
               <option key={id} value={id}>
                 {text}
@@ -470,28 +641,47 @@ export function AdminField({ field }) {
   );
 }
 
+/* --------------------------------------------------
+   FORM VALUES
+-------------------------------------------------- */
+
 export function formValues(form, fields) {
   const formData = new FormData(form);
+
   return Object.fromEntries(
     fields.map(({ name, type, required = true }) => {
-      if (type === "checkbox") return [name, formData.has(name)];
+      if (type === "checkbox") {
+        return [name, formData.has(name)];
+      }
+
       const value = String(formData.get(name) ?? "").trim();
-      if (required && !value) throw new Error("Complete the required fields.");
+
+      if (required && !value) {
+        throw new Error("Complete the required fields.");
+      }
+
       return [name, type === "number" && value ? Number(value) : value];
     }),
   );
 }
 
+/* --------------------------------------------------
+   ADMIN DIALOG
+-------------------------------------------------- */
+
 export function AdminDialog({ dialog, onClose }) {
   const ref = useRef(null);
   const [error, setError] = useState("");
+
   const { title, note, content, fields = [], save, submit = "Save" } = dialog;
+
   useEffect(() => {
     ref.current.showModal();
   }, []);
 
   function confirm(event) {
     event.preventDefault();
+
     try {
       save(formValues(event.currentTarget, fields));
       ref.current.close();
@@ -509,6 +699,7 @@ export function AdminDialog({ dialog, onClose }) {
     >
       <header>
         <h2 id="admin-dialog-title">{title}</h2>
+
         <button
           type="button"
           className="icon-button"
@@ -518,8 +709,11 @@ export function AdminDialog({ dialog, onClose }) {
           <X size={19} />
         </button>
       </header>
+
       {content}
+
       {note && <p className="admin-note">{note}</p>}
+
       {save ? (
         <form onSubmit={confirm} onChange={() => setError("")}>
           <div className="admin-form-grid">
@@ -527,11 +721,13 @@ export function AdminDialog({ dialog, onClose }) {
               <AdminField key={field.name} field={field} />
             ))}
           </div>
+
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
+
           <div className="admin-form-actions">
             <button
               className="secondary-button"
@@ -540,6 +736,7 @@ export function AdminDialog({ dialog, onClose }) {
             >
               Cancel
             </button>
+
             <button className="primary-button" type="submit">
               {submit}
             </button>
@@ -573,35 +770,48 @@ export function AdminDetails({ items }) {
   );
 }
 
+/* --------------------------------------------------
+   ADMIN STORE
+-------------------------------------------------- */
+
 export function useAdminStore(key, seed) {
   const seedRef = useRef(seed);
 
   function read() {
     try {
       const stored = JSON.parse(localStorage.getItem(key));
+
       if (stored?.version === 1) return stored;
     } catch {
       // The workspace can still render its sample records without storage.
     }
+
     return seedRef.current();
   }
 
   const [data, setData] = useState(read);
+
   useEffect(() => {
     function refresh(event) {
-      if (event.key === key || event.key === null) setData(read());
+      if (event.key === key || event.key === null) {
+        setData(read());
+      }
     }
+
     window.addEventListener("storage", refresh);
+
     return () => window.removeEventListener("storage", refresh);
   }, [key]);
 
   function commit(update) {
     const next = update(read());
+
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {
       throw new Error("The changes could not be saved in this browser.");
     }
+
     setData(next);
   }
 
@@ -611,9 +821,9 @@ export function useAdminStore(key, seed) {
 export const readHash = () =>
   typeof location === "undefined" ? "" : location.hash.slice(1);
 
-/* ------------------------------------------------------------------ */
-/* Sidebar dropdown config                                             */
-/* ------------------------------------------------------------------ */
+/* --------------------------------------------------
+   SIDEBAR DROPDOWN CONFIG
+-------------------------------------------------- */
 
 const NAV_DROPDOWNS = [
   {
@@ -635,6 +845,7 @@ const NAV_DROPDOWNS = [
     ids: ["library", "transport", "hostel"],
   },
 ];
+
 export function AdminShell({
   groups,
   brand,
@@ -646,11 +857,13 @@ export function AdminShell({
   children,
 }) {
   const [route, setRoute] = useState(readHash);
+
   const [mobile, setMobile] = useState(
     () =>
       typeof window !== "undefined" &&
       window.matchMedia("(max-width: 720px)").matches,
   );
+
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openMenus, setOpenMenus] = useState({});
@@ -674,26 +887,33 @@ export function AdminShell({
 
   useEffect(() => {
     if (userToggled.current) return;
+
     const next = {};
+
     for (const drop of NAV_DROPDOWNS) {
       next[drop.key] = drop.ids.includes(activeId);
     }
+
     setOpenMenus(next);
   }, [activeId]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)");
+
     const onResize = (event) => {
       setMobile(event.matches);
       setDrawerOpen(false);
     };
+
     const onNavigate = () => {
       setRoute(readHash());
       setDrawerOpen(false);
       window.scrollTo(0, 0);
     };
+
     media.addEventListener("change", onResize);
     window.addEventListener("hashchange", onNavigate);
+
     return () => {
       media.removeEventListener("change", onResize);
       window.removeEventListener("hashchange", onNavigate);
@@ -706,17 +926,22 @@ export function AdminShell({
       wasOpen.current = false;
       return;
     }
+
     wasOpen.current = true;
     close.current?.focus();
+
     const escape = (event) => {
       if (event.key === "Escape") setDrawerOpen(false);
     };
+
     window.addEventListener("keydown", escape);
+
     return () => window.removeEventListener("keydown", escape);
   }, [drawerOpen]);
 
   const renderDropdown = (drop) => {
     const subLinks = allLinks.filter(({ id }) => drop.ids.includes(id));
+
     if (!subLinks.length) return null;
 
     const isOpen = Boolean(openMenus[drop.key]);
@@ -733,7 +958,9 @@ export function AdminShell({
           aria-expanded={isOpen}
         >
           <DropdownIcon size={17} aria-hidden="true" />
+
           <span>{drop.title}</span>
+
           {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
         </button>
 
@@ -741,6 +968,7 @@ export function AdminShell({
           <div className="admin-nav-submenu">
             {subLinks.map(({ id, label, icon: SubIcon }) => {
               const Icon = SubIcon ?? CalendarCheck;
+
               return (
                 <a
                   key={id}
@@ -759,8 +987,6 @@ export function AdminShell({
     );
   };
 
-  // Helper: does this id belong to any dropdown, and is it the FIRST id of
-  // that dropdown? Only render the dropdown on its first id.
   const dropdownForId = (id) => NAV_DROPDOWNS.find((d) => d.ids.includes(id));
 
   const renderedDropdowns = new Set();
@@ -778,6 +1004,7 @@ export function AdminShell({
           onClick={() => setDrawerOpen(false)}
         />
       )}
+
       <aside
         className={`sidebar${drawerOpen ? " sidebar-open" : ""}`}
         id="admin-sidebar"
@@ -794,6 +1021,7 @@ export function AdminShell({
         >
           <X size={19} />
         </button>
+
         <a
           className="brand"
           href="#overview"
@@ -803,6 +1031,7 @@ export function AdminShell({
           <strong>{brand}</strong>
           <span>{subtitle}</span>
         </a>
+
         <nav className="main-nav admin-nav" aria-label={subtitle}>
           {groups.map(({ label, links }, index) => (
             <div className="admin-nav-group" key={label ?? index}>
@@ -811,7 +1040,6 @@ export function AdminShell({
               {links.map(({ id, label, icon: Icon }) => {
                 const drop = dropdownForId(id);
 
-                // Not part of any dropdown → render as a normal link
                 if (!drop) {
                   return (
                     <a
@@ -826,15 +1054,17 @@ export function AdminShell({
                   );
                 }
 
-                // Part of a dropdown → render the dropdown once, skip the rest
                 if (renderedDropdowns.has(drop.key)) return null;
+
                 renderedDropdowns.add(drop.key);
+
                 return renderDropdown(drop);
               })}
             </div>
           ))}
         </nav>
       </aside>
+
       <div className="workspace" inert={drawerOpen || undefined}>
         <header className="topbar">
           <div className="admin-topbar-start">
@@ -853,14 +1083,17 @@ export function AdminShell({
             >
               {expanded ? <PanelLeftClose size={21} /> : <Menu size={21} />}
             </button>
+
             <nav className="breadcrumbs" aria-label="Breadcrumb">
               <a href="#overview">{breadcrumb}</a>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{section.label}</span>
             </nav>
           </div>
+
           {toolbar(section.id)}
         </header>
+
         <main className="main-content">{children(section.id)}</main>
       </div>
     </div>
@@ -872,33 +1105,39 @@ export function AdminTrend({ title, points, first, second, max, step }) {
     { length: Math.floor(max / step) + 1 },
     (_, index) => max - index * step,
   );
+
   return (
     <section className="card panel revenue-panel" aria-label={title}>
       <div className="panel-heading">
         <h2>{title}</h2>
+
         <div className="revenue-legend">
           <span>
             <i className="swatch billed" />
             {first}
           </span>
+
           <span>
             <i className="swatch collected" />
             {second}
           </span>
         </div>
       </div>
+
       <div className="chart">
         <div className="chart-scale" aria-hidden="true">
           {axis.map((value) => (
             <span key={value}>{money(value)}</span>
           ))}
         </div>
+
         <div className="chart-plot" style={{ "--month-count": points.length }}>
           <div className="chart-grid" aria-hidden="true">
             {axis.map((value) => (
               <i key={value} />
             ))}
           </div>
+
           {points.map(({ label, a, b }) => (
             <div
               className="chart-month"
@@ -911,14 +1150,17 @@ export function AdminTrend({ title, points, first, second, max, step }) {
                   className="bar billed"
                   style={{ height: `${(a / max) * 100}%` }}
                 />
+
                 <i
                   className="bar collected"
                   style={{ height: `${(b / max) * 100}%` }}
                 />
               </div>
+
               <span className="month-label" aria-hidden="true">
                 {label}
               </span>
+
               <span className="chart-tooltip" aria-hidden="true">
                 <strong>{label}</strong>
                 {first} {money(a)}
@@ -935,11 +1177,14 @@ export function AdminTrend({ title, points, first, second, max, step }) {
 
 export function AdminRing({ title, total, statuses, label, count }) {
   let share = 0;
+
   const stops = statuses.map(({ value, color }) => {
     const start = share;
     share += total ? (value / total) * 100 : 0;
+
     return `${color} ${start}% ${share}%`;
   });
+
   return (
     <AdminCard heading={title}>
       <div className="status-content">
@@ -955,6 +1200,7 @@ export function AdminRing({ title, total, statuses, label, count }) {
             <span>{label}</span>
           </div>
         </div>
+
         <dl className="status-legend">
           {statuses.map(({ label, value, color }) => (
             <div key={label}>
@@ -962,12 +1208,14 @@ export function AdminRing({ title, total, statuses, label, count }) {
                 <i className="swatch" style={{ backgroundColor: color }} />
                 {label}
               </dt>
+
               <dd>
                 {number(value)} (
                 {(total ? (value / total) * 100 : 0).toFixed(1)}%)
               </dd>
             </div>
           ))}
+
           <div className="status-total">
             <dt>Total</dt>
             <dd>{number(total)}</dd>

@@ -51,7 +51,7 @@ export default function AdminLayout() {
       <div
         className={`
           min-h-screen transition-all duration-300
-          ${collapsed ? "lg:ml-[78px]" : "lg:ml-[260px]"}
+          ${collapsed ? "lg:ml-[78px]" : "lg:ml-[250px]"}
         `}
       >
         {/* Topbar */}
@@ -59,10 +59,6 @@ export default function AdminLayout() {
           {/* Left */}
           <div className="flex min-w-0 items-center gap-4">
             <div className="min-w-0">
-              <p className="hidden text-xs text-slate-400 sm:block">
-                School Administration
-              </p>
-
               <h1 className="truncate text-lg font-semibold capitalize text-slate-800">
                 Welcome Admin !!
               </h1>
