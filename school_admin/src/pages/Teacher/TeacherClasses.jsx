@@ -366,9 +366,7 @@ export default function TeacherClasses() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">
-              <CalendarCheck size={14} /> Mark Attendance
-            </button>
+            
             <button className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-700">
               <Plus size={14} /> Add Homework
             </button>

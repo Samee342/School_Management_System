@@ -1,583 +1,679 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   BookOpen,
-  UsersRound,
+  Users,
+  CalendarDays,
+  ClipboardCheck,
+  Clock3,
+  FileText,
+  Bell,
+  MapPin,
+  GraduationCap,
+  TrendingUp,
+  ArrowUpRight,
+  CheckCircle2,
   CalendarCheck,
   ClipboardList,
-  Clock,
-  MapPin,
   ChevronRight,
-  Bell,
-  FileText,
-  CalendarDays,
-  CheckCircle2,
-  CircleAlert,
-  GraduationCap,
-  ArrowUpRight,
-  Plus,
-  ClipboardCheck,
+  AlertCircle,
 } from "lucide-react";
 
-const todayClasses = [
-  {
-    time: "08:00 - 08:45",
+const Dashboard = () => {
+  const teacher = {
+    name: "Ramesh Shrestha",
     subject: "Mathematics",
-    className: "Grade 10",
-    section: "A",
-    room: "Room 201",
-    status: "Completed",
-  },
-  {
-    time: "09:00 - 09:45",
-    subject: "Mathematics",
-    className: "Grade 9",
-    section: "B",
-    room: "Room 105",
-    status: "Ongoing",
-  },
-  {
-    time: "10:00 - 10:45",
-    subject: "Mathematics",
-    className: "Grade 8",
-    section: "A",
-    room: "Room 103",
-    status: "Upcoming",
-  },
-  {
-    time: "11:15 - 12:00",
-    subject: "Mathematics",
-    className: "Grade 10",
-    section: "B",
-    room: "Room 202",
-    status: "Upcoming",
-  },
-];
+    employeeId: "TCH-1024",
+  };
 
-const initialAttendance = [
-  {
-    className: "Grade 10",
-    section: "A",
-    total: 35,
-    present: 33,
-    absent: 2,
-  },
-  {
-    className: "Grade 9",
-    section: "B",
-    total: 32,
-    present: 30,
-    absent: 2,
-  },
-  {
-    className: "Grade 8",
-    section: "A",
-    total: 30,
-    present: 28,
-    absent: 2,
-  },
-];
+  const stats = [
+    {
+      title: "Total Students",
+      value: "184",
+      change: "+12",
+      description: "Compared to last term",
+      icon: Users,
+      positive: true,
+    },
+    {
+      title: "My Classes",
+      value: "06",
+      change: "4 Today",
+      description: "Assigned classes",
+      icon: BookOpen,
+    },
+    {
+      title: "Attendance",
+      value: "92%",
+      change: "+4.5%",
+      description: "Compared to last week",
+      icon: ClipboardCheck,
+      positive: true,
+    },
+    {
+      title: "Pending Reviews",
+      value: "12",
+      change: "Needs attention",
+      description: "Assignments to review",
+      icon: FileText,
+    },
+  ];
 
-const assignments = [
-  {
-    title: "Algebra Exercise",
-    className: "Grade 10 - A",
-    dueDate: "Dec 24, 2026",
-    submitted: 28,
-    total: 35,
-    status: "Review Pending",
-  },
-  {
-    title: "Geometry Worksheet",
-    className: "Grade 9 - B",
-    dueDate: "Dec 25, 2026",
-    submitted: 32,
-    total: 32,
-    status: "Completed",
-  },
-  {
-    title: "Fractions Practice",
-    className: "Grade 8 - A",
-    dueDate: "Dec 26, 2026",
-    submitted: 18,
-    total: 30,
-    status: "In Progress",
-  },
-];
+  const weeklyAttendance = [
+    { day: "Mon", value: 88 },
+    { day: "Tue", value: 94 },
+    { day: "Wed", value: 82 },
+    { day: "Thu", value: 96 },
+    { day: "Fri", value: 91 },
+    { day: "Sat", value: 85 },
+  ];
 
-const announcements = [
-  {
-    title: "Staff Meeting",
-    description:
-      "All teachers are requested to attend the monthly staff meeting.",
-    date: "Dec 24, 2026",
-    type: "Meeting",
-  },
-  {
-    title: "Winter Examination",
-    description:
-      "Submit your examination question papers to the academic department.",
-    date: "Dec 26, 2026",
-    type: "Academic",
-  },
-  {
-    title: "Holiday Notice",
-    description:
-      "The school will remain closed on the upcoming public holiday.",
-    date: "Dec 28, 2026",
-    type: "Notice",
-  },
-];
+  const performance = [
+    { grade: "Grade 6", value: 78 },
+    { grade: "Grade 7", value: 85 },
+    { grade: "Grade 8", value: 92 },
+    { grade: "Grade 9", value: 74 },
+    { grade: "Grade 10", value: 88 },
+  ];
 
-function MetricCard({ title, value, subtitle, icon: Icon }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">{title}</p>
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
-          <Icon size={18} />
-        </div>
-      </div>
+  const todayClasses = [
+    {
+      time: "09:00 - 09:45 AM",
+      subject: "Mathematics",
+      className: "Grade 8 - A",
+      room: "Room 204",
+      status: "Completed",
+    },
+    {
+      time: "10:00 - 10:45 AM",
+      subject: "Mathematics",
+      className: "Grade 9 - B",
+      room: "Room 105",
+      status: "Ongoing",
+    },
+    {
+      time: "11:15 - 12:00 PM",
+      subject: "Mathematics",
+      className: "Grade 7 - A",
+      room: "Room 202",
+      status: "Upcoming",
+    },
+    {
+      time: "01:00 - 01:45 PM",
+      subject: "Mathematics",
+      className: "Grade 10 - A",
+      room: "Room 301",
+      status: "Upcoming",
+    },
+  ];
 
-      <p className="mt-4 text-2xl font-semibold text-gray-900">{value}</p>
-      <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
-    </div>
-  );
-}
+  const pendingTasks = [
+    {
+      title: "Grade 8 - Algebra Worksheet",
+      detail: "8 student submissions",
+      due: "Today",
+      type: "Assignment",
+    },
+    {
+      title: "Grade 9 - Chapter 5 Homework",
+      detail: "4 student submissions",
+      due: "Tomorrow",
+      type: "Homework",
+    },
+    {
+      title: "Grade 7 - Mathematics Quiz",
+      detail: "32 students",
+      due: "Dec 29",
+      type: "Marks Entry",
+    },
+  ];
 
-function SectionHeader({ title, subtitle, action }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+  const announcements = [
+    {
+      title: "Monthly Staff Meeting",
+      description:
+        "All teachers are requested to attend the monthly staff meeting.",
+      date: "Today",
+      type: "Meeting",
+    },
+    {
+      title: "Winter Examination Schedule",
+      description:
+        "The examination timetable has been published. Please review it.",
+      date: "Dec 25",
+      type: "Academic",
+    },
+    {
+      title: "Submit Student Progress Reports",
+      description: "Submit the progress reports for your assigned classes.",
+      date: "Dec 24",
+      type: "Reminder",
+    },
+  ];
+
+  const upcomingEvents = [
+    {
+      day: "29",
+      month: "DEC",
+      title: "Mathematics Department Meeting",
+      time: "02:00 PM",
+    },
+    {
+      day: "31",
+      month: "DEC",
+      title: "Assignment Submission Deadline",
+      time: "04:00 PM",
+    },
+    {
+      day: "04",
+      month: "JAN",
+      title: "New Academic Session",
+      time: "09:00 AM",
+    },
+  ];
+
+  const date = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const averageAttendance = (
+    weeklyAttendance.reduce((sum, item) => sum + item.value, 0) /
+    weeklyAttendance.length
+  ).toFixed(1);
+
+  const SectionHeading = ({ title, subtitle, action }) => (
+    <div className="mb-5 flex items-center justify-between gap-3">
       <div>
-        <h2 className="font-semibold text-gray-900">{title}</h2>
-        {subtitle && <p className="mt-1 text-xs text-gray-500">{subtitle}</p>}
+        <h2 className="text-[16px] font-bold text-gray-800">{title}</h2>
+        <p className="mt-1 text-xs text-gray-400">{subtitle}</p>
       </div>
-
       {action}
     </div>
   );
-}
 
-export default function Dashboard() {
-  const [attendance, setAttendance] = useState(initialAttendance);
-
-  const markAttendance = (index) => {
-    setAttendance((previous) =>
-      previous.map((item, i) => {
-        if (i !== index) return item;
-
-        const newPresent = Math.min(item.total, item.present + 1);
-
-        return {
-          ...item,
-          present: newPresent,
-          absent: item.total - newPresent,
-        };
-      }),
-    );
-  };
-
-  const totalStudents = attendance.reduce((sum, item) => sum + item.total, 0);
-
-  const totalPresent = attendance.reduce((sum, item) => sum + item.present, 0);
-
-  const totalAbsent = totalStudents - totalPresent;
-
-  const attendancePercentage = totalStudents
-    ? Math.round((totalPresent / totalStudents) * 100)
-    : 0;
+  const Card = ({ children, className = "" }) => (
+    <section
+      className={`min-w-0 rounded-xl border border-gray-200 bg-white p-5 ${className}`}
+    >
+      {children}
+    </section>
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-gray-500">Tuesday, December 23, 2026</p>
-          <h1 className="mt-1 text-xl font-semibold text-gray-900">
-            Good Morning, Mr. Sharma
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Here's what's happening with your classes today.
-          </p>
+    <div className="w-full space-y-5 pb-8">
+      {/* Welcome Section */}
+      <section className="relative overflow-hidden rounded-xl bg-gradient-to-r from-orange-50 via-orange-100 to-orange-200 px-6 py-7 sm:px-8">
+        <div className="relative z-10 flex items-center justify-between gap-5">
+          <div className="max-w-2xl">
+            <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-[1.5px] text-orange-700">
+              <GraduationCap size={17} />
+              TEACHER DASHBOARD
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              Good morning, {teacher.name.split(" ")[0]}!
+            </h1>
+
+            <p className="mt-2 max-w-lg text-sm leading-6 text-gray-600">
+              Welcome back. Here's an overview of your teaching activities and
+              what needs your attention today.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-gray-600">
+              <span className="flex items-center gap-2">
+                <CalendarDays size={15} className="text-orange-600" />
+                {date}
+              </span>
+
+              <span className="flex items-center gap-2">
+                <BookOpen size={15} className="text-orange-600" />
+                {teacher.subject} Teacher
+              </span>
+            </div>
+          </div>
+
+          <div className="relative hidden h-36 w-36 shrink-0 items-center justify-center rounded-full bg-orange-200/70 text-orange-700 md:flex">
+            <GraduationCap size={76} strokeWidth={1.3} />
+
+            <div className="absolute -right-2 bottom-1 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
+              <BookOpen size={22} />
+            </div>
+
+            <div className="absolute -left-2 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-green-600 shadow-sm">
+              <CheckCircle2 size={19} />
+            </div>
+          </div>
         </div>
+
+        <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[35px] border-white/20" />
+      </section>
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+
+          return (
+            <div
+              key={stat.title}
+              className="rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-orange-200"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                  <Icon size={21} />
+                </div>
+
+                <ArrowUpRight size={18} className="text-gray-300" />
+              </div>
+
+              <h3 className="mt-4 text-2xl font-bold text-gray-900">
+                {stat.value}
+              </h3>
+
+              <p className="mt-1 text-sm font-semibold text-gray-700">
+                {stat.title}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {stat.positive ? (
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-green-600">
+                    <TrendingUp size={13} />
+                    {stat.change}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold text-orange-600">
+                    {stat.change}
+                  </span>
+                )}
+
+                <span className="text-[10px] text-gray-400">
+                  {stat.description}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Metrics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          title="My Students"
-          value="97"
-          subtitle="Across 3 assigned classes"
-          icon={UsersRound}
-        />
-        <MetricCard
-          title="Today's Classes"
-          value="4"
-          subtitle="1 completed · 3 remaining"
-          icon={BookOpen}
-        />
-        <MetricCard
-          title="Attendance Today"
-          value={`${attendancePercentage}%`}
-          subtitle={`${totalPresent} present · ${totalAbsent} absent`}
-          icon={CalendarCheck}
-        />
-        <MetricCard
-          title="Pending Reviews"
-          value="17"
-          subtitle="Assignments awaiting evaluation"
-          icon={ClipboardList}
-        />
-      </div>
+      {/* Charts */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {/* Weekly Attendance */}
+        <Card className="xl:col-span-8">
+          <SectionHeading
+            title="Weekly Attendance"
+            subtitle="Student attendance across your classes"
+            action={
+              <span className="whitespace-nowrap rounded-md bg-orange-50 px-3 py-2 text-[11px] font-semibold text-orange-700">
+                This Week
+              </span>
+            }
+          />
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Today's Schedule */}
-        <div className="space-y-4 xl:col-span-2">
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <SectionHeader
-              title="Today's Schedule"
-              subtitle="Your teaching schedule for today"
-              action={
-                <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900">
-                  Full timetable <ChevronRight size={15} />
-                </button>
-              }
-            />
+          <div className="flex h-56 gap-3">
+            <div className="flex flex-col justify-between pb-7 pt-1 text-[10px] text-gray-400">
+              <span>100%</span>
+              <span>75%</span>
+              <span>50%</span>
+              <span>25%</span>
+              <span>0%</span>
+            </div>
 
-            <div className="mt-5 space-y-3">
-              {todayClasses.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col gap-3 rounded-lg border border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
-                      <BookOpen size={19} />
-                    </div>
+            <div className="relative flex min-w-0 flex-1">
+              <div className="absolute inset-0 flex flex-col justify-between pb-7">
+                {[0, 1, 2, 3, 4].map((line) => (
+                  <div
+                    key={line}
+                    className="w-full border-t border-dashed border-gray-200"
+                  />
+                ))}
+              </div>
 
-                    <div>
-                      <h3 className="text-sm font-semibold text-gray-900">
-                        {item.subject}
-                      </h3>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {item.className} - Section {item.section}
-                      </p>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-400">
-                        <span className="flex items-center gap-1">
-                          <Clock size={13} />
-                          {item.time}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MapPin size={13} />
-                          {item.room}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
-                      item.status === "Completed"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : item.status === "Ongoing"
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-gray-100 text-gray-600"
-                    }`}
+              <div className="relative z-10 flex w-full items-end justify-around gap-2 pb-7">
+                {weeklyAttendance.map((item) => (
+                  <div
+                    key={item.day}
+                    className="flex h-full flex-1 flex-col items-center justify-end"
                   >
-                    {item.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+                    <span className="mb-2 text-[10px] font-bold text-orange-700">
+                      {item.value}%
+                    </span>
 
-          {/* Attendance */}
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <SectionHeader
-              title="Class Attendance"
-              subtitle="Attendance overview for your assigned classes"
-              action={
-                <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900">
-                  View attendance <ChevronRight size={15} />
-                </button>
-              }
-            />
+                    <div
+                      className="w-full max-w-10 rounded-t-md bg-gradient-to-t from-orange-600 to-orange-400 transition-all hover:from-orange-700 hover:to-orange-500"
+                      style={{ height: `${item.value}%` }}
+                    />
 
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full whitespace-nowrap text-left text-sm">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3">Class</th>
-                    <th className="px-4 py-3">Total</th>
-                    <th className="px-4 py-3">Present</th>
-                    <th className="px-4 py-3">Absent</th>
-                    <th className="px-4 py-3">Action</th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-gray-100">
-                  {attendance.map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-4 py-4 font-medium text-gray-900">
-                        {item.className} - {item.section}
-                      </td>
-                      <td className="px-4 py-4 text-gray-600">{item.total}</td>
-                      <td className="px-4 py-4 text-emerald-700">
-                        {item.present}
-                      </td>
-                      <td className="px-4 py-4 text-rose-600">{item.absent}</td>
-                      <td className="px-4 py-4">
-                        <button
-                          onClick={() => markAttendance(index)}
-                          disabled={item.absent === 0}
-                          className="text-xs font-medium text-gray-700 hover:text-gray-950 disabled:cursor-not-allowed disabled:text-gray-300"
-                        >
-                          Mark present
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column */}
-        <div className="space-y-6">
-          {/* Attendance Summary */}
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <SectionHeader
-              title="Attendance Summary"
-              subtitle="Today's overall class attendance"
-            />
-
-            <div className="mt-5 flex items-center gap-5">
-              <div
-                className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full"
-                style={{
-                  background: `conic-gradient(#16a34a ${attendancePercentage}%, #e5e7eb 0)`,
-                }}
-              >
-                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white">
-                  <span className="text-xl font-semibold text-gray-900">
-                    {attendancePercentage}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs text-gray-500">Present</p>
-                  <p className="text-lg font-semibold text-emerald-700">
-                    {totalPresent}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">Absent</p>
-                  <p className="text-lg font-semibold text-rose-600">
-                    {totalAbsent}
-                  </p>
-                </div>
+                    <span className="absolute mt-[220px] text-[10px] text-gray-500">
+                      {item.day}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <SectionHeader
-              title="Quick Actions"
-              subtitle="Frequently used teacher tools"
-            />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+            <span className="flex items-center gap-2 text-[11px] text-gray-500">
+              <span className="h-2.5 w-2.5 rounded-sm bg-orange-500" />
+              Average student attendance
+            </span>
 
-            <div className="mt-4 space-y-2">
-              {[
-                {
-                  title: "Take Attendance",
-                  icon: ClipboardCheck,
-                },
-                {
-                  title: "Create Assignment",
-                  icon: Plus,
-                },
-                {
-                  title: "Upload Study Material",
-                  icon: FileText,
-                },
-                {
-                  title: "View Timetable",
-                  icon: CalendarDays,
-                },
-              ].map((action) => (
-                <button
-                  key={action.title}
-                  className="flex w-full items-center justify-between rounded-lg border border-gray-100 px-3 py-3 text-left transition hover:bg-gray-50"
-                >
-                  <span className="flex items-center gap-3 text-sm font-medium text-gray-700">
-                    <action.icon size={17} className="text-gray-500" />
-                    {action.title}
+            <strong className="text-sm font-bold text-orange-700">
+              {averageAttendance}% Average
+            </strong>
+          </div>
+        </Card>
+
+        {/* Class Performance */}
+        <Card className="xl:col-span-4">
+          <SectionHeading
+            title="Class Performance"
+            subtitle="Average student scores"
+            action={<TrendingUp size={19} className="text-orange-500" />}
+          />
+
+          <div className="space-y-5">
+            {performance.map((item) => (
+              <div key={item.grade}>
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-medium text-gray-600">
+                    {item.grade}
                   </span>
-                  <ChevronRight size={16} className="text-gray-400" />
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* Upcoming Events */}
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
-            <SectionHeader
-              title="Upcoming Events"
-              subtitle="Important school dates"
-            />
-
-            <div className="mt-4 space-y-4">
-              {[
-                {
-                  day: "24",
-                  month: "DEC",
-                  title: "Staff Meeting",
-                  time: "10:00 AM",
-                },
-                {
-                  day: "26",
-                  month: "DEC",
-                  title: "Exam Paper Submission",
-                  time: "Before 3:00 PM",
-                },
-                {
-                  day: "28",
-                  month: "DEC",
-                  title: "School Holiday",
-                  time: "All Day",
-                },
-              ].map((event) => (
-                <div key={event.title} className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-gray-100">
-                    <span className="text-base font-semibold text-gray-900">
-                      {event.day}
-                    </span>
-                    <span className="text-[10px] font-medium text-gray-500">
-                      {event.month}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {event.title}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">{event.time}</p>
-                  </div>
+                  <span className="text-xs font-bold text-gray-800">
+                    {item.value}%
+                  </span>
                 </div>
-              ))}
+
+                <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-orange-300 to-orange-600"
+                    style={{ width: `${item.value}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+            <div>
+              <h3 className="text-2xl font-bold text-orange-600">
+                {(
+                  performance.reduce((sum, item) => sum + item.value, 0) /
+                  performance.length
+                ).toFixed(1)}
+                %
+              </h3>
+              <p className="mt-1 text-[10px] text-gray-400">
+                Overall class average
+              </p>
+            </div>
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-green-600">
+              <TrendingUp size={20} />
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
-      {/* Assignments */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
-        <SectionHeader
-          title="Assignments & Homework"
-          subtitle="Track submissions and review student work"
-          action={
-            <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900">
-              All assignments <ChevronRight size={15} />
-            </button>
-          }
-        />
+      {/* Timetable and Attendance */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {/* Today's Timetable */}
+        <Card className="xl:col-span-8">
+          <SectionHeading
+            title="Today's Timetable"
+            subtitle="Your scheduled teaching sessions"
+            action={
+              <span className="rounded-md bg-orange-50 px-3 py-2 text-[11px] font-semibold text-orange-700">
+                4 Classes
+              </span>
+            }
+          />
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full whitespace-nowrap text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-              <tr>
-                <th className="px-4 py-3">Assignment</th>
-                <th className="px-4 py-3">Class</th>
-                <th className="px-4 py-3">Due Date</th>
-                <th className="px-4 py-3">Submissions</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-gray-100">
-              {assignments.map((item) => (
-                <tr key={item.title} className="hover:bg-gray-50">
-                  <td className="px-4 py-4 font-medium text-gray-900">
-                    {item.title}
-                  </td>
-                  <td className="px-4 py-4 text-gray-600">{item.className}</td>
-                  <td className="px-4 py-4 text-gray-600">{item.dueDate}</td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-gray-700">
-                        {item.submitted}/{item.total}
-                      </span>
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-gray-100">
-                        <div
-                          className="h-full rounded-full bg-gray-700"
-                          style={{
-                            width: `${(item.submitted / item.total) * 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${
-                        item.status === "Completed"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : item.status === "Review Pending"
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[650px] text-left">
+              <thead>
+                <tr className="border-y border-gray-100 bg-gray-50 text-[10px] font-bold tracking-wide text-gray-400">
+                  <th className="px-3 py-3">TIME</th>
+                  <th className="px-3 py-3">SUBJECT</th>
+                  <th className="px-3 py-3">CLASS</th>
+                  <th className="px-3 py-3">ROOM</th>
+                  <th className="px-3 py-3">STATUS</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody>
+                {todayClasses.map((item, index) => (
+                  <tr
+                    key={index}
+                    className="border-b border-gray-100 last:border-0 hover:bg-orange-50/40"
+                  >
+                    <td className="whitespace-nowrap px-3 py-4 text-[11px] text-gray-500">
+                      <span className="flex items-center gap-2">
+                        <Clock3 size={14} className="text-gray-400" />
+                        {item.time}
+                      </span>
+                    </td>
+
+                    <td className="px-3 py-4 text-xs font-semibold text-gray-700">
+                      {item.subject}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-gray-600">
+                      {item.className}
+                    </td>
+
+                    <td className="px-3 py-4 text-xs text-gray-500">
+                      <span className="flex items-center gap-1">
+                        <MapPin size={13} />
+                        {item.room}
+                      </span>
+                    </td>
+
+                    <td className="px-3 py-4">
+                      <span
+                        className={`whitespace-nowrap rounded-md px-2 py-1.5 text-[10px] font-semibold ${
+                          item.status === "Completed"
+                            ? "bg-green-50 text-green-700"
+                            : item.status === "Ongoing"
+                              ? "bg-orange-50 text-orange-700"
+                              : "bg-blue-50 text-blue-700"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        {/* Attendance Donut */}
+        <Card className="xl:col-span-4">
+          <SectionHeading
+            title="Today's Attendance"
+            subtitle="Student attendance summary"
+            action={<CalendarCheck size={19} className="text-orange-500" />}
+          />
+
+          <div className="flex justify-center py-2">
+            <div
+              className="flex h-40 w-40 items-center justify-center rounded-full"
+              style={{
+                background: "conic-gradient(#e87518 0% 92%, #f1e8df 92% 100%)",
+              }}
+            >
+              <div className="flex h-[122px] w-[122px] flex-col items-center justify-center rounded-full bg-white">
+                <strong className="text-3xl font-bold text-gray-900">
+                  92%
+                </strong>
+                <span className="mt-1 text-[11px] text-gray-400">Present</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs text-gray-500">
+              <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+              Present
+              <strong className="ml-auto text-gray-800">169</strong>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-gray-500">
+              <span className="h-2.5 w-2.5 rounded-full bg-gray-200" />
+              Absent
+              <strong className="ml-auto text-gray-800">15</strong>
+            </div>
+
+            <div className="flex justify-between border-t border-gray-100 pt-3 text-xs">
+              <span className="text-gray-500">Total Students</span>
+              <strong className="text-gray-800">184</strong>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Tasks and Events */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {/* Pending Tasks */}
+        <Card className="xl:col-span-7">
+          <SectionHeading
+            title="Pending Tasks"
+            subtitle="Assignments and academic activities"
+            action={
+              <span className="rounded-md bg-orange-50 px-3 py-2 text-[10px] font-bold text-orange-700">
+                12 Pending
+              </span>
+            }
+          />
+
+          <div className="space-y-4">
+            {pendingTasks.map((task, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-3 border-b border-gray-100 pb-4 last:border-0 last:pb-0"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                  <ClipboardList size={19} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-xs font-semibold text-gray-800">
+                    {task.title}
+                  </h3>
+
+                  <p className="mt-1 text-[10px] text-gray-400">
+                    {task.type} · {task.detail}
+                  </p>
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <span className="block text-[9px] text-gray-400">
+                    Due date
+                  </span>
+                  <strong className="mt-1 block text-[11px] text-orange-700">
+                    {task.due}
+                  </strong>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* Upcoming Events */}
+        <Card className="xl:col-span-5">
+          <SectionHeading
+            title="Upcoming Events"
+            subtitle="Important school activities"
+            action={<CalendarDays size={19} className="text-orange-500" />}
+          />
+
+          <div className="space-y-4">
+            {upcomingEvents.map((event, index) => (
+              <div key={index} className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-orange-50">
+                  <strong className="text-base leading-none text-orange-700">
+                    {event.day}
+                  </strong>
+                  <span className="mt-1 text-[9px] font-bold text-orange-500">
+                    {event.month}
+                  </span>
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xs font-semibold text-gray-800">
+                    {event.title}
+                  </h3>
+
+                  <span className="mt-1 flex items-center gap-1 text-[10px] text-gray-400">
+                    <Clock3 size={12} />
+                    {event.time}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
       </div>
 
       {/* Announcements */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
-        <SectionHeader
+      <Card>
+        <SectionHeading
           title="School Announcements"
-          subtitle="Latest updates from the school administration"
-          action={
-            <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900">
-              View all <ChevronRight size={15} />
-            </button>
-          }
+          subtitle="Latest updates from school administration"
+          action={<Bell size={19} className="text-orange-500" />}
         />
 
-        <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {announcements.map((item) => (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {announcements.map((item, index) => (
             <div
-              key={item.title}
-              className="rounded-lg border border-gray-100 p-4 transition hover:border-gray-300"
+              key={index}
+              className="rounded-lg border border-orange-100 border-l-[3px] border-l-orange-500 bg-orange-50/40 p-4"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-600">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="rounded bg-orange-100 px-2 py-1 text-[9px] font-bold text-orange-700">
                   {item.type}
                 </span>
-                <span className="text-xs text-gray-400">{item.date}</span>
+
+                <span className="text-[10px] text-gray-400">{item.date}</span>
               </div>
 
-              <h3 className="mt-3 text-sm font-semibold text-gray-900">
-                {item.title}
-              </h3>
+              <h3 className="text-xs font-bold text-gray-800">{item.title}</h3>
 
-              <p className="mt-2 text-xs leading-5 text-gray-500">
+              <p className="mt-2 text-[11px] leading-5 text-gray-500">
                 {item.description}
               </p>
             </div>
           ))}
         </div>
+      </Card>
+
+      {/* Teacher Information */}
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-700">
+            {teacher.name
+              .split(" ")
+              .map((part) => part[0])
+              .join("")}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold text-gray-800">{teacher.name}</h3>
+            <p className="mt-1 text-[10px] text-gray-400">
+              {teacher.subject} Teacher · {teacher.employeeId}
+            </p>
+          </div>
+        </div>
+
+        <span className="text-xs text-gray-400">Academic Year 2026 - 2027</span>
       </div>
     </div>
   );
-}
+};
+
+export default Dashboard;
