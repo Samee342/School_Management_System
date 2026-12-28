@@ -45,7 +45,7 @@ const navigation = [
       },
       {
         label: "Examinations & Marks",
-        path: "/teacher/examination",
+        path: "/teacher/exams",
         icon: FileText,
       },
     ],

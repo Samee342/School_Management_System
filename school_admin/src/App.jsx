@@ -9,8 +9,8 @@ import {
 
 import { Bell } from "lucide-react";
 
-import AdminLayout from "./componenets/AdminLayout";
-import TeacherLayout from "./componenets/TeacherLayout";
+import AdminLayout from "./components/AdminLayout";
+import TeacherLayout from "./components/TeacherLayout";
 import { AdminDialog, date, useAdminStore } from "./AdminUI";
 import { SchoolPage } from "./SchoolPages";
 import { seedSchool } from "./school-model";
@@ -31,10 +31,16 @@ import TeacherClasses from "./pages/Teacher/TeacherClasses";
 import TeacherAttendance from "./pages/Teacher/TeacherAttendance";
 import TeacherTimetable from "./pages/Teacher/TeacherTimetable";
 import TeacherHomework from "./pages/Teacher/TeacherHomework";
-import Examination from "./pages/Teacher/ExaminationAndMarks";
-import NoticeAnnouncement from "./pages/Teacher/NoticeAnnouncement";
-import Documents from "./pages/Teacher/Documents";
-import SettingsPage from "./pages/Teacher/SettingsPage";
+//-----------------------------------------------------------
+//Student Pages
+import StudentLayout from "./components/StudentLayout";
+import StudentDashboard from "./pages/Student/Dashboard";
+import StudentAttendance from "./pages/Student/Attendance";
+import StudentTimetable from "./pages/Student/Timetable";
+import StudentHomework from "./pages/Student/Homework";
+import StudentResults from "./pages/Student/Results";
+import StudentFees from "./pages/Student/Fees";
+import StudentProfile from "./pages/Student/Profile";
 
 // --------------------------------------------------
 // SCHOOL CONTEXT
@@ -197,6 +203,17 @@ function TeacherPageRoute({ element }) {
   });
 }
 
+//Student Wrapper
+function StudentPageRoute({ element }) {
+  const { db, commit, showDialog, notify } = useSchoolWorkspace();
+
+  return React.cloneElement(element, {
+    db,
+    commit,
+    showDialog,
+    notify,
+  });
+}
 // --------------------------------------------------
 // SCHOOL WORKSPACE
 // --------------------------------------------------
@@ -290,7 +307,40 @@ function SchoolWorkspace() {
             element={<TeacherPageRoute element={<SettingsPage />} />}
           />
         </Route>
+        {/*Student Routes */}
+        {/* ============ STUDENT ROUTES ============ */}
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
 
+          <Route
+            path="dashboard"
+            element={<StudentPageRoute element={<StudentDashboard />} />}
+          />
+          <Route
+            path="attendance"
+            element={<StudentPageRoute element={<StudentAttendance />} />}
+          />
+          <Route
+            path="timetable"
+            element={<StudentPageRoute element={<StudentTimetable />} />}
+          />
+          <Route
+            path="homework"
+            element={<StudentPageRoute element={<StudentHomework />} />}
+          />
+          <Route
+            path="results"
+            element={<StudentPageRoute element={<StudentResults />} />}
+          />
+          <Route
+            path="fees"
+            element={<StudentPageRoute element={<StudentFees />} />}
+          />
+          <Route
+            path="profile"
+            element={<StudentPageRoute element={<StudentProfile />} />}
+          />
+        </Route>
         {/* ============ FALLBACK ============ */}
         <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
       </Routes>

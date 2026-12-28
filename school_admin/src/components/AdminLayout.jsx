@@ -1,13 +1,7 @@
-
 import React, { useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  Navigate,
-} from "react-router-dom";
-
-import {
+  Menu,
   Search,
   Bell,
   ChevronDown,
@@ -28,24 +22,6 @@ export default function AdminLayout() {
 
   const activePath = location.pathname;
 
-  // Check logged-in demo user
-  const storedUser =
-    localStorage.getItem("demoUser") ||
-    sessionStorage.getItem("demoUser");
-
-  let currentUser = null;
-
-  try {
-    currentUser = storedUser ? JSON.parse(storedUser) : null;
-  } catch {
-    currentUser = null;
-  }
-
-  // Allow only logged-in admin users
-  if (!currentUser || currentUser.role !== "admin") {
-    return <Navigate to="/login" replace />;
-  }
-
   const pageName =
     activePath.split("/").filter(Boolean).pop()?.replaceAll("-", " ") ||
     "Dashboard";
@@ -59,19 +35,8 @@ export default function AdminLayout() {
     navigate(path);
   };
 
-  // Logout
-  const handleLogout = () => {
-    localStorage.removeItem("demoUser");
-    sessionStorage.removeItem("demoUser");
-
-    setProfileOpen(false);
-
-    navigate("/login", { replace: true });
-  };
-
   return (
     <div className="min-h-screen bg-[#f7f8fa]">
-
       {/* Sidebar */}
       <AdminSidebar
         collapsed={collapsed}
@@ -89,10 +54,8 @@ export default function AdminLayout() {
           ${collapsed ? "lg:ml-[78px]" : "lg:ml-[250px]"}
         `}
       >
-
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-
           {/* Left */}
           <div className="flex min-w-0 items-center gap-4">
             <div className="min-w-0">
@@ -104,7 +67,6 @@ export default function AdminLayout() {
 
           {/* Right */}
           <div className="flex items-center gap-2 sm:gap-4">
-
             {/* Search */}
             <button
               type="button"
@@ -130,7 +92,6 @@ export default function AdminLayout() {
 
             {/* Profile */}
             <div className="relative">
-
               <button
                 type="button"
                 onClick={() => setProfileOpen((prev) => !prev)}
@@ -142,12 +103,9 @@ export default function AdminLayout() {
 
                 <div className="hidden text-left sm:block">
                   <p className="text-xs font-semibold text-slate-800">
-                    {currentUser.name || "School Admin"}
+                    School Admin
                   </p>
-
-                  <p className="text-[10px] text-slate-400">
-                    Administrator
-                  </p>
+                  <p className="text-[10px] text-slate-400">Administrator</p>
                 </div>
 
                 <ChevronDown
@@ -156,12 +114,9 @@ export default function AdminLayout() {
                 />
               </button>
 
-              {/* Profile Dropdown */}
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
-
                   <button
-                    type="button"
                     onClick={() => {
                       navigate("/admin/settings");
                       setProfileOpen(false);
@@ -173,7 +128,6 @@ export default function AdminLayout() {
                   </button>
 
                   <button
-                    type="button"
                     onClick={() => {
                       navigate("/admin/settings");
                       setProfileOpen(false);
@@ -186,16 +140,16 @@ export default function AdminLayout() {
 
                   <div className="my-1 border-t border-slate-100" />
 
-                  {/* Logout */}
                   <button
-                    type="button"
-                    onClick={handleLogout}
+                    onClick={() => {
+                      setProfileOpen(false);
+                      // Connect your logout function here.
+                    }}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
                   >
                     <LogOut size={16} />
                     Logout
                   </button>
-
                 </div>
               )}
             </div>
@@ -206,7 +160,6 @@ export default function AdminLayout() {
         <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
-
       </div>
     </div>
   );
