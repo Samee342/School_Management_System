@@ -20,10 +20,11 @@ import TransportDetails from "./pages/RouteDetailsPage";
 import RoomDetails from "./pages/RoomDetails";
 import Login from "./pages/auth/Login";
 
+import StudentReport from "./pages/Reports/StudentReport";
+import TeacherReport from "./pages/Reports/TeacherReport";
+
 // --------------------------------------------------
 // TEACHER PAGES
-// (create these files under ./pages/teacher/ — or
-//  replace with your own existing teacher page files)
 // --------------------------------------------------
 
 import Dashboard from "./pages/Teacher/Dashboard";
@@ -195,7 +196,6 @@ function HostelRoomDetailsRoute() {
 
 // --------------------------------------------------
 // TEACHER ROUTE WRAPPER
-// Injects workspace props into teacher pages
 // --------------------------------------------------
 
 function TeacherPageRoute({ element }) {
@@ -256,23 +256,34 @@ function SchoolWorkspace() {
   return (
     <SchoolContext.Provider value={contextValue}>
       <Routes>
+        {/* LOGIN */}
         <Route path="/login" element={<Login />} />
 
         {/* ============ ADMIN ROUTES ============ */}
+
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
 
+          {/* Transport details */}
           <Route
             path="transport/:routeId"
             element={<TransportDetailsRoute />}
           />
 
+          {/* Hostel room details */}
           <Route path="hostel/:roomId" element={<HostelRoomDetailsRoute />} />
 
+          {/* REPORT ROUTES */}
+          <Route path="reports/students" element={<StudentReport />} />
+
+          <Route path="reports/teachers" element={<TeacherReport />} />
+
+          {/* Other admin pages */}
           <Route path=":pageId" element={<SchoolPageRoute />} />
         </Route>
 
         {/* ============ TEACHER ROUTES ============ */}
+
         <Route path="/teacher" element={<TeacherLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
 
@@ -280,34 +291,42 @@ function SchoolWorkspace() {
             path="dashboard"
             element={<TeacherPageRoute element={<Dashboard />} />}
           />
+
           <Route
             path="classes"
             element={<TeacherPageRoute element={<TeacherClasses />} />}
           />
+
           <Route
             path="attendance"
             element={<TeacherPageRoute element={<TeacherAttendance />} />}
           />
+
           <Route
             path="timetable"
             element={<TeacherPageRoute element={<TeacherTimetable />} />}
           />
+
           <Route
             path="homework"
             element={<TeacherPageRoute element={<TeacherHomework />} />}
           />
+
           <Route
             path="examination"
             element={<TeacherPageRoute element={<Examination />} />}
           />
+
           <Route
             path="notices"
             element={<TeacherPageRoute element={<NoticeAnnouncement />} />}
           />
+
           <Route
             path="documents"
             element={<TeacherPageRoute element={<Documents />} />}
           />
+
           <Route
             path="settings"
             element={<TeacherPageRoute element={<SettingsPage />} />}
@@ -354,13 +373,16 @@ function SchoolWorkspace() {
         </Route>
 
         {/* ============ FALLBACK ============ */}
+
         <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
       </Routes>
 
+      {/* GLOBAL DIALOG */}
       {dialog && (
         <AdminDialog dialog={dialog} onClose={() => showDialog(null)} />
       )}
 
+      {/* GLOBAL NOTIFICATION */}
       {notice && (
         <p className="admin-toast" role="status">
           {notice}

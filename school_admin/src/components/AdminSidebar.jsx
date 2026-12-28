@@ -113,7 +113,22 @@ const navigation = [
         icon: FileText,
       },
       { label: "Website CMS", path: "/admin/website", icon: Globe },
-      { label: "Reports", path: "/admin/reports", icon: BarChart3 },
+      {
+        label: "Reports",
+        icon: BarChart3,
+        children: [
+          {
+            label: "Student Report",
+            path: "/admin/reports/students",
+            icon: UsersRound,
+          },
+          {
+            label: "Teacher Report",
+            path: "/admin/reports/teachers",
+            icon: GraduationCap,
+          },
+        ],
+      },
       { label: "Settings", path: "/admin/settings", icon: Settings },
     ],
   },
