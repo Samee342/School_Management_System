@@ -61,11 +61,6 @@ const navigation = [
         label: "Academic Operations",
         icon: CalendarCheck,
         children: [
-          {
-            label: "Attendance",
-            path: "/admin/attendance",
-            icon: CalendarCheck,
-          },
           { label: "Timetable", path: "/admin/timetable", icon: CalendarDays },
           {
             label: "Examinations",

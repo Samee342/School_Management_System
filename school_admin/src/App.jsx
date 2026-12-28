@@ -18,6 +18,7 @@ import { currentYear, previousYear } from "./school-data";
 
 import TransportDetails from "./pages/RouteDetailsPage";
 import RoomDetails from "./pages/RoomDetails";
+import Login from "./pages/auth/Login";
 
 // --------------------------------------------------
 // TEACHER PAGES
@@ -30,6 +31,10 @@ import TeacherClasses from "./pages/Teacher/TeacherClasses";
 import TeacherAttendance from "./pages/Teacher/TeacherAttendance";
 import TeacherTimetable from "./pages/Teacher/TeacherTimetable";
 import TeacherHomework from "./pages/Teacher/TeacherHomework";
+import Examination from "./pages/Teacher/ExaminationAndMarks";
+import NoticeAnnouncement from "./pages/Teacher/NoticeAnnouncement";
+import Documents from "./pages/Teacher/Documents";
+import SettingsPage from "./pages/Teacher/SettingsPage";
 
 // --------------------------------------------------
 // SCHOOL CONTEXT
@@ -228,6 +233,8 @@ function SchoolWorkspace() {
   return (
     <SchoolContext.Provider value={contextValue}>
       <Routes>
+        <Route path="/login" element={<Login />} />
+
         {/* ============ ADMIN ROUTES ============ */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
@@ -265,6 +272,22 @@ function SchoolWorkspace() {
           <Route
             path="homework"
             element={<TeacherPageRoute element={<TeacherHomework />} />}
+          />
+          <Route
+            path="examination"
+            element={<TeacherPageRoute element={<Examination />} />}
+          />
+          <Route
+            path="notices"
+            element={<TeacherPageRoute element={<NoticeAnnouncement />} />}
+          />
+          <Route
+            path="documents"
+            element={<TeacherPageRoute element={<Documents />} />}
+          />
+          <Route
+            path="settings"
+            element={<TeacherPageRoute element={<SettingsPage />} />}
           />
         </Route>
 
