@@ -11,7 +11,7 @@ import {
   Star,
 } from "lucide-react";
 
-import schoolImage from "../../../dist/assets/schoolImage3.jpeg";
+import schoolImage from "./download.jpeg";
 
 const Login = () => {
   const navigate = useNavigate();

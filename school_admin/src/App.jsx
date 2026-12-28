@@ -28,9 +28,14 @@ import Login from "./pages/auth/Login";
 
 import Dashboard from "./pages/Teacher/Dashboard";
 import TeacherClasses from "./pages/Teacher/TeacherClasses";
+import Examination from "./pages/Teacher/ExaminationAndMarks";
+import NoticeAnnouncement from "./pages/Teacher/NoticeAnnouncement";
+import Documents from "./pages/Teacher/Documents";
 import TeacherAttendance from "./pages/Teacher/TeacherAttendance";
 import TeacherTimetable from "./pages/Teacher/TeacherTimetable";
 import TeacherHomework from "./pages/Teacher/TeacherHomework";
+import SettingsPage from "./pages/Teacher/SettingsPage";
+import ParentNotices from "./pages/Parent/ParentNotices";
 //-----------------------------------------------------------
 //Student Pages
 import StudentLayout from "./components/StudentLayout";
@@ -41,7 +46,8 @@ import StudentHomework from "./pages/Student/Homework";
 import StudentResults from "./pages/Student/Results";
 import StudentFees from "./pages/Student/Fees";
 import StudentProfile from "./pages/Student/Profile";
-
+import ParentLayout from "./components/ParentLayout";
+import ParentDashboard from "./pages/Parent/Dashboard";
 // --------------------------------------------------
 // SCHOOL CONTEXT
 // --------------------------------------------------
@@ -309,11 +315,12 @@ function SchoolWorkspace() {
         </Route>
         {/*Student Routes */}
         {/* ============ STUDENT ROUTES ============ */}
-        <Route path="/student" element={<StudentLayout />}>
+        <Route path="/parent" element={<ParentLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
 
+          <Route path="dashboard" element={<ParentDashboard />} />
           <Route
-            path="dashboard"
+            path="children"
             element={<StudentPageRoute element={<StudentDashboard />} />}
           />
           <Route
@@ -340,7 +347,12 @@ function SchoolWorkspace() {
             path="profile"
             element={<StudentPageRoute element={<StudentProfile />} />}
           />
+          <Route
+            path="notices"
+            element={<StudentPageRoute element={<ParentNotices />} />}
+          />
         </Route>
+
         {/* ============ FALLBACK ============ */}
         <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
       </Routes>
