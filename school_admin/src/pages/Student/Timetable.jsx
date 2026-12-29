@@ -1,4 +1,4 @@
-
+import { useOutletContext } from "react-router-dom";
 import { useMemo } from "react";
 import {
   CalendarDays,
@@ -37,8 +37,10 @@ const formatTime = (time) => {
 };
 
 const StudentTimetable = ({ db }) => {
+  const { selectedChildId } = useOutletContext();
+
   const student = db?.students?.find(
-    (item) => item.id === "ST-0001",
+    (item) => item.id === selectedChildId
   );
 
   const timetable = useMemo(() => {

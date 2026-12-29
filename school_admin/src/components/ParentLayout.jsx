@@ -11,11 +11,25 @@ import {
 
 import ParentSidebar from "./ParentSidebar";
 
-export default function ParentLayout() {
+const demoLinkedChildIds = ["ST-0001", "ST-0002"];
+
+export default function ParentLayout({ db }) {
+  const linkedChildren = (db?.students || []).filter((student) =>
+    demoLinkedChildIds.includes(student.id)
+  );
+
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [selectedChild, setSelectedChild] = useState("");
+  const [selectedChildId, setSelectedChildId] = useState(
+    () => sessionStorage.getItem("selectedChildId") || ""
+  );
+
+  const activeChildId = linkedChildren.some(
+    (child) => child.id === selectedChildId
+  )
+    ? selectedChildId
+    : linkedChildren[0]?.id || "";
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,10 +42,16 @@ export default function ParentLayout() {
     "/parent/homework": "Homework",
     "/parent/results": "Results",
     "/parent/fees": "Fees",
+    "/parent/notices": "Notices & Announcements",
     "/parent/profile": "My Profile",
   };
 
   const pageTitle = pageTitles[location.pathname] || "Parent Portal";
+
+  const handleChildChange = (id) => {
+    setSelectedChildId(id);
+    sessionStorage.setItem("selectedChildId", id);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -47,7 +67,6 @@ export default function ParentLayout() {
           collapsed ? "lg:ml-20" : "lg:ml-64"
         }`}
       >
-        {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -68,23 +87,27 @@ export default function ParentLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Child Selector - temporary until child data is connected */}
-            <div className="relative">
-              <select
-                value={selectedChild}
-                onChange={(e) => setSelectedChild(e.target.value)}
-                className="max-w-36 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-amber-500 sm:max-w-48"
-              >
-                <option value="">Select Child</option>
-              </select>
-            </div>
+            <select
+              value={activeChildId}
+              onChange={(e) => handleChildChange(e.target.value)}
+              className="max-w-36 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-amber-500 sm:max-w-48"
+            >
+              {linkedChildren.length === 0 && (
+                <option value="">No children</option>
+              )}
+
+              {linkedChildren.map((child) => (
+                <option key={child.id} value={child.id}>
+                  {child.name}
+                </option>
+              ))}
+            </select>
 
             <button className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100">
               <Bell size={20} />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-amber-500" />
             </button>
 
-            {/* Profile Menu */}
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
@@ -113,16 +136,14 @@ export default function ParentLayout() {
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
                   >
-                    <UserRound size={16} />
-                    My Profile
+                    <UserRound size={16} /> My Profile
                   </button>
 
                   <button
                     onClick={() => setProfileOpen(false)}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                   >
-                    <LogOut size={16} />
-                    Logout
+                    <LogOut size={16} /> Logout
                   </button>
                 </div>
               )}
@@ -130,9 +151,15 @@ export default function ParentLayout() {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="p-4 sm:p-6">
-          <Outlet />
+          <Outlet
+            context={{
+              db,
+              linkedChildren,
+              selectedChildId: activeChildId,
+              setSelectedChildId: handleChildChange,
+            }}
+          />
         </main>
       </div>
     </div>

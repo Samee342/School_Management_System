@@ -24,7 +24,6 @@ const Dashboard = () => {
     subject: "Mathematics",
     employeeId: "TCH-1024",
   };
-
   const stats = [
     {
       title: "Total Students",

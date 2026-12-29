@@ -1,4 +1,4 @@
-
+import { useOutletContext } from "react-router-dom";
 import { useMemo } from "react";
 import {
   Wallet,
@@ -13,44 +13,38 @@ import {
 import { invoiceStatus } from "../../school-model";
 
 export default function StudentFees({ db }) {
+  const { selectedChildId } = useOutletContext();
   // Temporary student selection until login is connected
-  const student = db?.students?.find(
-    (item) => item.id === "ST-0001"
-  );
+  const student = db?.students?.find((item) => item.id === selectedChildId);
 
   // Get this student's invoices
   const invoices = useMemo(() => {
     if (!student || !db?.invoices) return [];
 
-    return db.invoices.filter(
-      (item) => item.student === student.id
-    );
+    return db.invoices.filter((item) => item.student === student.id);
   }, [db, student]);
 
   // Get this student's payments
   const payments = useMemo(() => {
     if (!student || !db?.payments) return [];
 
-    return db.payments.filter(
-      (item) => item.student === student.id
-    );
+    return db.payments.filter((item) => item.student === student.id);
   }, [db, student]);
 
   // Calculate fee summary
   const totalFees = invoices.reduce(
     (total, item) => total + Number(item.amount || 0),
-    0
+    0,
   );
 
   const totalPaid = invoices.reduce(
     (total, item) => total + Number(item.paid || 0),
-    0
+    0,
   );
 
   const outstanding = Math.max(totalFees - totalPaid, 0);
 
-  const paymentPercentage =
-    totalFees > 0 ? (totalPaid / totalFees) * 100 : 0;
+  const paymentPercentage = totalFees > 0 ? (totalPaid / totalFees) * 100 : 0;
 
   // Current date in local time
   const now = new Date();
@@ -60,20 +54,16 @@ export default function StudentFees({ db }) {
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
 
-  const getStatus = (invoice) =>
-    invoiceStatus(invoice, today);
+  const getStatus = (invoice) => invoiceStatus(invoice, today);
 
   const formatDate = (date) => {
     if (!date) return "Not specified";
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString(
-      "en-US",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   const formatAmount = (amount) =>
@@ -96,13 +86,8 @@ export default function StudentFees({ db }) {
   if (!student) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <AlertCircle
-          className="mx-auto mb-3 text-slate-400"
-          size={32}
-        />
-        <h2 className="font-semibold text-slate-800">
-          Student not found
-        </h2>
+        <AlertCircle className="mx-auto mb-3 text-slate-400" size={32} />
+        <h2 className="font-semibold text-slate-800">Student not found</h2>
         <p className="mt-1 text-sm text-slate-500">
           Unable to load student information.
         </p>
@@ -114,13 +99,9 @@ export default function StudentFees({ db }) {
     <div className="space-y-6">
       {/* Page heading */}
       <div>
-        <p className="text-sm text-slate-500">
-          Student Portal / Account
-        </p>
+        <p className="text-sm text-slate-500">Student Portal / Account</p>
 
-        <h1 className="mt-1 text-2xl font-bold text-slate-800">
-          My Fees
-        </h1>
+        <h1 className="mt-1 text-2xl font-bold text-slate-800">My Fees</h1>
 
         <p className="mt-1 text-sm text-slate-500">
           View your fee details, outstanding balance and payment history.
@@ -167,9 +148,7 @@ export default function StudentFees({ db }) {
               className="rounded-xl border border-slate-200 bg-white p-5"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm text-slate-500">
-                  {card.label}
-                </p>
+                <p className="text-sm text-slate-500">{card.label}</p>
 
                 <div className={`rounded-lg p-2 ${card.color}`}>
                   <Icon size={19} />
@@ -219,9 +198,7 @@ export default function StudentFees({ db }) {
       {/* Invoice list */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-5">
-          <h2 className="font-semibold text-slate-800">
-            Fee Invoices
-          </h2>
+          <h2 className="font-semibold text-slate-800">Fee Invoices</h2>
           <p className="mt-1 text-sm text-slate-500">
             Details of fees assigned to your account.
           </p>
@@ -232,24 +209,13 @@ export default function StudentFees({ db }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-medium">
-                    Invoice
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    Fee Head
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    Amount
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    Paid
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    Due Date
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    Status
-                  </th>
+                  <th className="px-5 py-3 font-medium">Invoice</th>
+                  <th className="px-5 py-3 font-medium">Fee Head</th>
+                  <th className="px-5 py-3 font-medium">Amount</th>
+                  <th className="px-5 py-3 font-medium">Paid</th>
+                  <th className="px-5 py-3 font-medium">Due Date</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Action</th>
                 </tr>
               </thead>
 
@@ -288,6 +254,24 @@ export default function StudentFees({ db }) {
                           {status}
                         </span>
                       </td>
+                      <td className="px-5 py-4">
+                        {Number(invoice.amount) > Number(invoice.paid || 0) ? (
+                          <button
+                            onClick={() => {
+                              alert(
+                                "Online payment will be connected with eSewa/Khalti.",
+                              );
+                            }}
+                            className="rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-600"
+                          >
+                            Pay Now
+                          </button>
+                        ) : (
+                          <span className="text-xs font-medium text-emerald-600">
+                            Fully Paid
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -296,14 +280,9 @@ export default function StudentFees({ db }) {
           </div>
         ) : (
           <div className="px-5 py-14 text-center">
-            <Receipt
-              size={38}
-              className="mx-auto mb-3 text-slate-300"
-            />
+            <Receipt size={38} className="mx-auto mb-3 text-slate-300" />
 
-            <h3 className="font-semibold text-slate-700">
-              No fee invoices
-            </h3>
+            <h3 className="font-semibold text-slate-700">No fee invoices</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               No fee invoices have been assigned to your account yet.
@@ -315,9 +294,7 @@ export default function StudentFees({ db }) {
       {/* Payment history */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-5">
-          <h2 className="font-semibold text-slate-800">
-            Payment History
-          </h2>
+          <h2 className="font-semibold text-slate-800">Payment History</h2>
           <p className="mt-1 text-sm text-slate-500">
             Records of payments made to the school.
           </p>
@@ -359,14 +336,9 @@ export default function StudentFees({ db }) {
           </div>
         ) : (
           <div className="px-5 py-12 text-center">
-            <CreditCard
-              size={36}
-              className="mx-auto mb-3 text-slate-300"
-            />
+            <CreditCard size={36} className="mx-auto mb-3 text-slate-300" />
 
-            <h3 className="font-semibold text-slate-700">
-              No payment records
-            </h3>
+            <h3 className="font-semibold text-slate-700">No payment records</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               Your payment history will appear here.

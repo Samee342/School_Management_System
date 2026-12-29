@@ -89,16 +89,30 @@ export default function ParentSidebar({
             )}
           </div>
 
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="text-slate-400 hover:text-white lg:hidden"
-          >
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCollapsed(!collapsed)}
+              className="hidden rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:block"
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? (
+                <ChevronRight size={19} />
+              ) : (
+                <ChevronLeft size={19} />
+              )}
+            </button>
+
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="text-slate-400 hover:text-white lg:hidden"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+        <nav className="custom-sidebar-scroll flex-1 space-y-6 overflow-y-auto px-3 py-6">
           {navigation.map((group) => (
             <div key={group.title}>
               {!collapsed && (
@@ -121,7 +135,7 @@ export default function ParentSidebar({
                       className={({ isActive }) =>
                         `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                           isActive
-                            ? "bg-amber-500 font-semibold text-slate-950"
+                            ? "bg-amber-700 font-semibold text-slate-950"
                             : "text-slate-400 hover:bg-white/5 hover:text-white"
                         } ${collapsed ? "justify-center" : ""}`
                       }
@@ -140,14 +154,7 @@ export default function ParentSidebar({
         </nav>
 
         {/* Collapse Button */}
-        <div className="hidden border-t border-white/10 p-3 lg:block">
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="flex w-full items-center justify-center rounded-lg py-2 text-slate-400 hover:bg-white/5 hover:text-white"
-          >
-            {collapsed ? <ChevronRight size={19} /> : <ChevronLeft size={19} />}
-          </button>
-        </div>
+        
       </aside>
     </>
   );

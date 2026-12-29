@@ -1,4 +1,4 @@
-
+import {useOutletContext} from 'react-router-dom'
 import {
   UserRound,
   Mail,
@@ -14,9 +14,10 @@ import {
 } from "lucide-react";
 
 export default function StudentProfile({ db }) {
+  const {selectedChildId}=useOutletContext();
   // Temporary student selection until login is connected
   const student = db?.students?.find(
-    (item) => item.id === "ST-0001"
+    (item) => item.id === selectedChildId
   );
 
   const formatDate = (date) => {
@@ -119,7 +120,7 @@ export default function StudentProfile({ db }) {
 
       {/* Profile header */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="h-28 bg-slate-800" />
+        <div className="h-28 bg-amber-700" />
 
         <div className="px-6 pb-6">
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

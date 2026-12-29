@@ -20,9 +20,13 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+import { useOutletContext } from "react-router-dom";
 const StudentDashboard = ({ db }) => {
-  // Temporary student selection until login is implemented
-  const student = db?.students?.find((item) => item.id === "ST-0001");
+  const { selectedChildId } = useOutletContext();
+
+  const student = db?.students?.find(
+    (item) => item.id === selectedChildId
+  );
 
   if (!student) {
     return <p className="p-6">Student record not found.</p>;
@@ -134,7 +138,7 @@ const StudentDashboard = ({ db }) => {
   return (
     <div className="space-y-6">
       {/* Welcome section */}
-      <section className="rounded-2xl bg-slate-900 p-7 text-white">
+      <section className="rounded-2xl  bg-amber-700 p-7 text-white">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm text-slate-300">Student Portal / Dashboard</p>

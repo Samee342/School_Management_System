@@ -1,4 +1,4 @@
-
+import { useOutletContext } from "react-router-dom";
 import { useMemo, useState } from "react";
 import {
   BookOpen,
@@ -11,21 +11,18 @@ import {
 } from "lucide-react";
 
 export default function StudentHomework({ db }) {
+  const { selectedChildId } = useOutletContext();
+
   const [filter, setFilter] = useState("All");
 
-  // Temporary student selection until login is connected
-  const student = db?.students?.find(
-    (item) => item.id === "ST-0001"
-  );
+  const student = db?.students?.find((item) => item.id === selectedChildId);
 
   // Get published homework for this student's grade
   const homework = useMemo(() => {
     if (!student || !db?.homework) return [];
 
     return db.homework.filter(
-      (item) =>
-        item.grade === student.grade &&
-        item.status === "Published"
+      (item) => item.grade === student.grade && item.status === "Published",
     );
   }, [db, student]);
 
@@ -47,21 +44,14 @@ export default function StudentHomework({ db }) {
   const filteredHomework =
     filter === "All"
       ? homework
-      : homework.filter(
-          (item) => getStatus(item) === filter
-        );
+      : homework.filter((item) => getStatus(item) === filter);
 
   const counts = {
     All: homework.length,
-    Pending: homework.filter(
-      (item) => getStatus(item) === "Pending"
-    ).length,
-    Submitted: homework.filter(
-      (item) => getStatus(item) === "Submitted"
-    ).length,
-    Overdue: homework.filter(
-      (item) => getStatus(item) === "Overdue"
-    ).length,
+    Pending: homework.filter((item) => getStatus(item) === "Pending").length,
+    Submitted: homework.filter((item) => getStatus(item) === "Submitted")
+      .length,
+    Overdue: homework.filter((item) => getStatus(item) === "Overdue").length,
   };
 
   const statusStyle = {
@@ -73,23 +63,18 @@ export default function StudentHomework({ db }) {
   const formatDate = (date) => {
     if (!date) return "Not specified";
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString(
-      "en-US",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   if (!student) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
         <AlertCircle className="mx-auto mb-3 text-slate-400" size={32} />
-        <h2 className="font-semibold text-slate-800">
-          Student not found
-        </h2>
+        <h2 className="font-semibold text-slate-800">Student not found</h2>
         <p className="mt-1 text-sm text-slate-500">
           Unable to load student information.
         </p>
@@ -101,13 +86,9 @@ export default function StudentHomework({ db }) {
     <div className="space-y-6">
       {/* Page heading */}
       <div>
-        <p className="text-sm text-slate-500">
-          Student Portal / Academics
-        </p>
+        <p className="text-sm text-slate-500">Student Portal / Academics</p>
 
-        <h1 className="mt-1 text-2xl font-bold text-slate-800">
-          My Homework
-        </h1>
+        <h1 className="mt-1 text-2xl font-bold text-slate-800">My Homework</h1>
 
         <p className="mt-1 text-sm text-slate-500">
           View and keep track of your assignments.
@@ -154,9 +135,7 @@ export default function StudentHomework({ db }) {
               className="rounded-xl border border-slate-200 bg-white p-5"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm text-slate-500">
-                  {card.label}
-                </p>
+                <p className="text-sm text-slate-500">{card.label}</p>
 
                 <div className={`rounded-lg p-2 ${card.color}`}>
                   <Icon size={19} />
@@ -175,9 +154,7 @@ export default function StudentHomework({ db }) {
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-semibold text-slate-800">
-              Assignment List
-            </h2>
+            <h2 className="font-semibold text-slate-800">Assignment List</h2>
             <p className="mt-1 text-sm text-slate-500">
               Your published homework assignments.
             </p>
@@ -191,13 +168,11 @@ export default function StudentHomework({ db }) {
               onChange={(e) => setFilter(e.target.value)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
             >
-              {["All", "Pending", "Submitted", "Overdue"].map(
-                (status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                )
-              )}
+              {["All", "Pending", "Submitted", "Overdue"].map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -246,14 +221,9 @@ export default function StudentHomework({ db }) {
           </div>
         ) : (
           <div className="px-5 py-14 text-center">
-            <ClipboardList
-              size={36}
-              className="mx-auto mb-3 text-slate-300"
-            />
+            <ClipboardList size={36} className="mx-auto mb-3 text-slate-300" />
 
-            <h3 className="font-semibold text-slate-700">
-              No homework found
-            </h3>
+            <h3 className="font-semibold text-slate-700">No homework found</h3>
 
             <p className="mt-1 text-sm text-slate-500">
               {filter === "All"

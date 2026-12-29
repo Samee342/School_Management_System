@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import {useOutletContext} from 'react-router-dom'
 import {
   CalendarCheck,
   CheckCircle2,
@@ -18,9 +19,10 @@ const statusStyles = {
 };
 
 const StudentAttendance = ({ db }) => {
-  // Temporary student selection until login is implemented
+  const { selectedChildId } = useOutletContext();
+
   const student = db?.students?.find(
-    (item) => item.id === "ST-0001"
+    (item) => item.id === selectedChildId
   );
 
   const [selectedMonth, setSelectedMonth] = useState("all");
@@ -117,7 +119,7 @@ const StudentAttendance = ({ db }) => {
       </div>
 
       {/* Student information */}
-      <section className="flex flex-col justify-between gap-4 rounded-xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-xl bg-amber-700 p-6 text-white sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-slate-300">Student</p>
           <h2 className="mt-1 text-xl font-semibold">

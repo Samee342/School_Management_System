@@ -1,4 +1,4 @@
-
+import { useOutletContext } from "react-router-dom";
 import { useMemo } from "react";
 import {
   Award,
@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 
 export default function StudentResults({ db }) {
+    const { selectedChildId } = useOutletContext();
   // Temporary student selection until login is connected
   const student = db?.students?.find(
-    (item) => item.id === "ST-0001"
+    (item) => item.id === selectedChildId
   );
 
   // Get published exam results for this student

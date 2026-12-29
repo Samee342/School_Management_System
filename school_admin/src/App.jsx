@@ -334,10 +334,16 @@ function SchoolWorkspace() {
         </Route>
         {/*Student Routes */}
         {/* ============ STUDENT ROUTES ============ */}
-        <Route path="/parent" element={<ParentLayout />}>
+        <Route
+          path="/parent"
+          element={<StudentPageRoute element={<ParentLayout />} />}
+        >
           <Route index element={<Navigate to="dashboard" replace />} />
 
-          <Route path="dashboard" element={<ParentDashboard />} />
+          <Route
+            path="dashboard"
+            element={<StudentPageRoute element={<ParentDashboard />} />}
+          />
           <Route
             path="children"
             element={<StudentPageRoute element={<StudentDashboard />} />}
