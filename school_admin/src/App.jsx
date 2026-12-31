@@ -52,6 +52,7 @@ import StudentFees from "./pages/Student/Fees";
 import StudentProfile from "./pages/Student/Profile";
 import ParentLayout from "./components/ParentLayout";
 import ParentDashboard from "./pages/Parent/Dashboard";
+import TeacherAccounts from "./pages/Teacher/TeacherAccounts";
 // --------------------------------------------------
 // SCHOOL CONTEXT
 // --------------------------------------------------
@@ -317,6 +318,10 @@ function SchoolWorkspace() {
           <Route
             path="notices"
             element={<TeacherPageRoute element={<NoticeAnnouncement />} />}
+          />
+          <Route
+            path="accounts"
+            element={<TeacherPageRoute element={<TeacherAccounts />} />}
           />
 
           <Route

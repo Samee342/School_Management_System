@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import schoolImage from "../../../dist/assets/schoolImage2.png";
+import {login} from '../../api/auth'
 
 const Login = () => {
   const navigate = useNavigate();

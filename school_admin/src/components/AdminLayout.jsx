@@ -1,8 +1,8 @@
-import React, { useState } from "react";
-import { Outlet, useLocation, useNavigate, Navigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import {
-  Search,
+  Menu,
   Bell,
   ChevronDown,
   UserRound,
@@ -20,7 +20,7 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Check logged-in user
+  // Get logged-in user
   const getCurrentUser = () => {
     try {
       const storedUser =
@@ -34,19 +34,24 @@ export default function AdminLayout() {
 
   const currentUser = getCurrentUser();
 
-  // Allow only admin
-  if (!currentUser || currentUser.role !== "admin") {
-    return <Navigate to="/login" replace />;
-  }
+  // Use default profile when API/demo user is unavailable
+  const userName = currentUser?.name || currentUser?.username || "School Admin";
+  const userInitial = userName.charAt(0).toUpperCase();
 
+  // Active route
   const activePath = location.pathname;
 
-  // Logout function
+  // Close mobile menu and profile when route changes
+  useEffect(() => {
+    setMobileOpen(false);
+    setProfileOpen(false);
+  }, [location.pathname]);
+
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("demoUser");
     sessionStorage.removeItem("demoUser");
 
-    // Clear authentication tokens if present
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
 
@@ -54,13 +59,16 @@ export default function AdminLayout() {
     sessionStorage.removeItem("refreshToken");
 
     setProfileOpen(false);
+    setMobileOpen(false);
 
     navigate("/login", { replace: true });
   };
 
+  // Navigation
   const handleNavigate = (path) => {
     navigate(path);
     setMobileOpen(false);
+    setProfileOpen(false);
   };
 
   return (
@@ -75,7 +83,7 @@ export default function AdminLayout() {
         onNavigate={handleNavigate}
       />
 
-      {/* Main area */}
+      {/* Main Area */}
       <div
         className={`
           min-h-screen transition-all duration-300
@@ -83,44 +91,103 @@ export default function AdminLayout() {
         `}
       >
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          {/* Left */}
-          <div className="flex min-w-0 items-center gap-4">
-            <h1 className="truncate text-lg font-semibold text-slate-800">
-              Welcome Admin !!
-            </h1>
+        <header
+          className="
+            sticky top-0 z-40
+            flex h-[68px] sm:h-[76px]
+            items-center justify-between gap-3
+            border-b border-slate-200
+            bg-white/95 px-3 sm:px-6 lg:px-8
+            backdrop-blur-md
+          "
+        >
+          {/* Left Section */}
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="
+                flex h-9 w-9 shrink-0
+                items-center justify-center
+                rounded-lg border border-slate-200
+                text-slate-600 transition
+                hover:bg-slate-100 hover:text-slate-900
+                lg:hidden
+              "
+              aria-label="Open sidebar"
+            >
+              <Menu size={21} />
+            </button>
+
+            {/* Welcome */}
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold text-slate-800 sm:text-lg">
+                Welcome, {userName}!
+              </h1>
+
+              <p className="hidden text-[11px] text-slate-400 sm:block">
+                Manage your school from one place
+              </p>
+            </div>
           </div>
 
-          {/* Right */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          {/* Right Section */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
             {/* Notifications */}
             <button
               type="button"
-              className="relative rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              className="
+                relative flex h-9 w-9
+                items-center justify-center
+                rounded-lg text-slate-500
+                transition hover:bg-slate-100
+                hover:text-slate-800
+              "
               aria-label="Notifications"
             >
               <Bell size={19} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-amber-500" />
+
+              <span
+                className="
+                  absolute right-2 top-2
+                  h-2 w-2 rounded-full
+                  border-2 border-white bg-amber-500
+                "
+              />
             </button>
 
-            <div className="h-8 w-px bg-slate-200" />
+            <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
             {/* Profile */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setProfileOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-50"
+                className="
+                  flex items-center gap-2
+                  rounded-lg p-1.5
+                  transition hover:bg-slate-50
+                "
+                aria-expanded={profileOpen}
+                aria-label="Open profile menu"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800">
-                  {currentUser.name
-                    ? currentUser.name.charAt(0).toUpperCase()
-                    : "A"}
+                {/* Avatar */}
+                <div
+                  className="
+                    flex h-9 w-9 shrink-0
+                    items-center justify-center
+                    rounded-full bg-amber-100
+                    text-sm font-bold text-amber-800
+                  "
+                >
+                  {userInitial}
                 </div>
 
+                {/* User Details */}
                 <div className="hidden text-left sm:block">
-                  <p className="text-xs font-semibold text-slate-800">
-                    {currentUser.name || "School Admin"}
+                  <p className="max-w-[130px] truncate text-xs font-semibold text-slate-800">
+                    {userName}
                   </p>
 
                   <p className="text-[10px] text-slate-400">Administrator</p>
@@ -134,47 +201,88 @@ export default function AdminLayout() {
 
               {/* Profile Dropdown */}
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
-                  <button
-                    onClick={() => {
-                      navigate("/admin/settings");
-                      setProfileOpen(false);
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
-                  >
-                    <UserRound size={16} />
-                    My Profile
-                  </button>
+                <>
+                  {/* Outside Click */}
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setProfileOpen(false)}
+                  />
 
-                  <button
-                    onClick={() => {
-                      navigate("/admin/settings");
-                      setProfileOpen(false);
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
+                  <div
+                    className="
+                      absolute right-0 top-full z-50 mt-2
+                      w-52 overflow-hidden
+                      rounded-xl border border-slate-200
+                      bg-white py-2 shadow-xl
+                    "
                   >
-                    <Settings size={16} />
-                    Settings
-                  </button>
+                    {/* Profile Info */}
+                    <div className="border-b border-slate-100 px-4 py-3">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {userName}
+                      </p>
 
-                  <div className="my-1 border-t border-slate-100" />
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        School Administrator
+                      </p>
+                    </div>
 
-                  {/* Logout */}
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
-                  >
-                    <LogOut size={16} />
-                    Logout
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate("/admin/settings")}
+                      className="
+                        flex w-full items-center gap-3
+                        px-4 py-2.5 text-sm text-slate-600
+                        transition hover:bg-slate-50
+                      "
+                    >
+                      <UserRound size={16} />
+                      My Profile
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate("/admin/settings")}
+                      className="
+                        flex w-full items-center gap-3
+                        px-4 py-2.5 text-sm text-slate-600
+                        transition hover:bg-slate-50
+                      "
+                    >
+                      <Settings size={16} />
+                      Settings
+                    </button>
+
+                    <div className="my-1 border-t border-slate-100" />
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="
+                        flex w-full items-center gap-3
+                        px-4 py-2.5 text-sm text-red-600
+                        transition hover:bg-red-50
+                      "
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </div>
+                </>
               )}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
+        <main
+          className="
+            min-h-[calc(100vh-68px)]
+            overflow-x-hidden
+            p-3 sm:min-h-[calc(100vh-76px)]
+            sm:p-5 lg:p-8
+          "
+        >
           <Outlet />
         </main>
       </div>

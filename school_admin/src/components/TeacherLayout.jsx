@@ -224,17 +224,26 @@ export default function TeacherLayout() {
                       </p>
                     </div>
                     <div className="py-1">
-                      <button className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-gray-700 transition hover:bg-gray-50">
+                      <button
+                        onClick={() => navigate("/teacher/settings")}
+                        className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-gray-700 transition hover:bg-gray-50"
+                      >
                         <User size={14} className="text-gray-400" />
                         My Profile
                       </button>
-                      <button className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-gray-700 transition hover:bg-gray-50">
+                      <button
+                        onClick={() => navigate("/teacher/settings")}
+                        className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs text-gray-700 transition hover:bg-gray-50"
+                      >
                         <Settings size={14} className="text-gray-400" />
                         Settings
                       </button>
                     </div>
                     <div className="border-t border-gray-100 py-1">
-                      <button className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50">
+                      <button
+                        onClick={() => navigate("/login")}
+                        className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+                      >
                         <LogOut size={14} />
                         Sign out
                       </button>
