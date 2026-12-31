@@ -1,8 +1,8 @@
 import React from "react";
 import { Coins } from "lucide-react";
-import { money } from "../AdminUI";
-import { SchoolRecords, metric } from "../SchoolRecords";
-import { sum } from "../school-model";
+import { money } from "../../AdminUI";
+import { SchoolRecords, metric } from "../../SchoolRecords";
+import { sum } from "../../school-model";
 
 export function Accounting({ db, ...props }) {
   const income = sum(db.payments, ({ amount }) => amount);

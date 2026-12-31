@@ -11,7 +11,7 @@ import {
   Star,
 } from "lucide-react";
 
-import schoolImage from "../../../dist/assets/schoolImage3.jpeg";
+import schoolImage from "../../../dist/assets/schoolImage2.png";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -42,11 +42,11 @@ const Login = () => {
       dashboard: "/teacher/dashboard",
     },
     {
-      username: "student",
-      password: "student123",
-      role: "student",
-      name: "Demo Student",
-      dashboard: "/student/dashboard",
+      username: "parent",
+      password: "parent123",
+      role: "parent",
+      name: "Demo parent",
+      dashboard: "/parent/dashboard",
     },
   ];
 

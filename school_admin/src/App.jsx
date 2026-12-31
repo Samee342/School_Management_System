@@ -16,12 +16,15 @@ import { SchoolPage } from "./SchoolPages";
 import { seedSchool } from "./school-model";
 import { currentYear, previousYear } from "./school-data";
 
+import { Transport } from "./pages/Transport";
 import TransportDetails from "./pages/RouteDetailsPage";
 import RoomDetails from "./pages/RoomDetails";
 import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
 
 import StudentReport from "./pages/Reports/StudentReport";
 import TeacherReport from "./pages/Reports/TeacherReport";
+import FinanceReport from "./pages/Reports/FinanceReport";
 
 // --------------------------------------------------
 // TEACHER PAGES
@@ -172,16 +175,7 @@ function SchoolPageRoute() {
 // --------------------------------------------------
 
 function TransportDetailsRoute() {
-  const { routeId } = useParams();
-  const { db } = useSchoolWorkspace();
-
-  const route = db.transport.find((r) => r.id === routeId);
-
-  if (!route) {
-    return <Navigate to="/admin/transport" replace />;
-  }
-
-  return <TransportDetails db={db} route={route} />;
+  return <TransportDetails />;
 }
 
 // --------------------------------------------------
@@ -258,11 +252,13 @@ function SchoolWorkspace() {
       <Routes>
         {/* LOGIN */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* ============ ADMIN ROUTES ============ */}
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="transport" element={<Transport />} />
 
           {/* Transport details */}
           <Route
@@ -277,6 +273,7 @@ function SchoolWorkspace() {
           <Route path="reports/students" element={<StudentReport />} />
 
           <Route path="reports/teachers" element={<TeacherReport />} />
+          <Route path="reports/finance" element={<FinanceReport />} />
 
           {/* Other admin pages */}
           <Route path=":pageId" element={<SchoolPageRoute />} />

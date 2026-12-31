@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, Navigate } from "react-router-dom";
+
 import {
-  Menu,
   Search,
   Bell,
   ChevronDown,
@@ -20,19 +20,47 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Check logged-in user
+  const getCurrentUser = () => {
+    try {
+      const storedUser =
+        localStorage.getItem("demoUser") || sessionStorage.getItem("demoUser");
+
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const currentUser = getCurrentUser();
+
+  // Allow only admin
+  if (!currentUser || currentUser.role !== "admin") {
+    return <Navigate to="/login" replace />;
+  }
+
   const activePath = location.pathname;
 
-  const pageName =
-    activePath.split("/").filter(Boolean).pop()?.replaceAll("-", " ") ||
-    "Dashboard";
+  // Logout function
+  const handleLogout = () => {
+    localStorage.removeItem("demoUser");
+    sessionStorage.removeItem("demoUser");
 
-  const formattedPageName = pageName
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    // Clear authentication tokens if present
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("refreshToken");
+
+    setProfileOpen(false);
+
+    navigate("/login", { replace: true });
+  };
 
   const handleNavigate = (path) => {
     navigate(path);
+    setMobileOpen(false);
   };
 
   return (
@@ -58,29 +86,16 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           {/* Left */}
           <div className="flex min-w-0 items-center gap-4">
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold capitalize text-slate-800">
-                Welcome Admin !!
-              </h1>
-            </div>
+            <h1 className="truncate text-lg font-semibold text-slate-800">
+              Welcome Admin !!
+            </h1>
           </div>
 
           {/* Right */}
           <div className="flex items-center gap-2 sm:gap-4">
-            {/* Search */}
-            <button
-              type="button"
-              onClick={() => navigate("/admin/students")}
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-              aria-label="Search"
-            >
-              <Search size={19} />
-            </button>
-
             {/* Notifications */}
             <button
               type="button"
-              onClick={() => navigate("/admin/notices")}
               className="relative rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               aria-label="Notifications"
             >
@@ -98,13 +113,16 @@ export default function AdminLayout() {
                 className="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-50"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800">
-                  SA
+                  {currentUser.name
+                    ? currentUser.name.charAt(0).toUpperCase()
+                    : "A"}
                 </div>
 
                 <div className="hidden text-left sm:block">
                   <p className="text-xs font-semibold text-slate-800">
-                    School Admin
+                    {currentUser.name || "School Admin"}
                   </p>
+
                   <p className="text-[10px] text-slate-400">Administrator</p>
                 </div>
 
@@ -114,6 +132,7 @@ export default function AdminLayout() {
                 />
               </button>
 
+              {/* Profile Dropdown */}
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
                   <button
@@ -140,11 +159,9 @@ export default function AdminLayout() {
 
                   <div className="my-1 border-t border-slate-100" />
 
+                  {/* Logout */}
                   <button
-                    onClick={() => {
-                      setProfileOpen(false);
-                      // Connect your logout function here.
-                    }}
+                    onClick={handleLogout}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
                   >
                     <LogOut size={16} />
@@ -156,7 +173,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Page content */}
+        {/* Page Content */}
         <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>

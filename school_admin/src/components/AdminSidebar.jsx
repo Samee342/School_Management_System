@@ -127,6 +127,11 @@ const navigation = [
             path: "/admin/reports/teachers",
             icon: GraduationCap,
           },
+          {
+            label: "Finance Report",
+            path: "/admin/reports/finance",
+            icon: GraduationCap,
+          },
         ],
       },
       { label: "Settings", path: "/admin/settings", icon: Settings },

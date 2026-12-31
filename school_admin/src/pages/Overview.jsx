@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   CalendarCheck,
@@ -32,8 +31,7 @@ const money = (value) =>
     maximumFractionDigits: 0,
   }).format(value || 0);
 
-const number = (value) =>
-  new Intl.NumberFormat("en-IN").format(value || 0);
+const number = (value) => new Intl.NumberFormat("en-IN").format(value || 0);
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -58,11 +56,7 @@ function getObtainedMark(mark) {
   }
 
   if (mark && typeof mark === "object") {
-    const value =
-      mark.obtained ??
-      mark.marks ??
-      mark.score ??
-      mark.total;
+    const value = mark.obtained ?? mark.marks ?? mark.score ?? mark.total;
 
     if (value === undefined || value === null || value === "") {
       return null;
@@ -82,7 +76,7 @@ function getAcademicPerformance(db) {
     .filter((exam) => exam.status === "Published")
     .map((exam) => {
       const examStudents = students.filter(
-        (student) => student.grade === exam.grade
+        (student) => student.grade === exam.grade,
       );
 
       const examMarks = db.marks?.[exam.id] || {};
@@ -100,15 +94,12 @@ function getAcademicPerformance(db) {
       const average =
         results.length && full
           ? results.reduce(
-              (total, result) =>
-                total + (result.obtained / full) * 100,
-              0
+              (total, result) => total + (result.obtained / full) * 100,
+              0,
             ) / results.length
           : 0;
 
-      const passed = results.filter(
-        (result) => result.obtained >= pass
-      ).length;
+      const passed = results.filter((result) => result.obtained >= pass).length;
 
       return {
         id: exam.id,
@@ -116,9 +107,7 @@ function getAcademicPerformance(db) {
         subject: exam.subject,
         grade: exam.grade,
         average,
-        passRate: results.length
-          ? (passed / results.length) * 100
-          : 0,
+        passRate: results.length ? (passed / results.length) * 100 : 0,
         totalStudents: examStudents.length,
         markedStudents: results.length,
         date: exam.date,
@@ -180,9 +169,7 @@ function getRecentActivities(db) {
     }
   });
 
-  return activities
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 6);
+  return activities.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
 }
 
 // --------------------------------------------------
@@ -213,9 +200,7 @@ function Card({ title, action, children }) {
   return (
     <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-5">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-gray-900">
-          {title}
-        </h3>
+        <h3 className="text-base font-semibold text-gray-900">{title}</h3>
 
         {action}
       </div>
@@ -258,9 +243,7 @@ function AttendanceRing({ percent, statuses, total }) {
             {percent.toFixed(1)}%
           </span>
 
-          <span className="mt-1 text-xs text-gray-500">
-            Attendance
-          </span>
+          <span className="mt-1 text-xs text-gray-500">Attendance</span>
         </div>
       </div>
 
@@ -272,9 +255,7 @@ function AttendanceRing({ percent, statuses, total }) {
               style={{ backgroundColor: colors[item.label] }}
             />
 
-            <span className="text-xs text-gray-600">
-              {item.label}
-            </span>
+            <span className="text-xs text-gray-600">{item.label}</span>
 
             <span className="ml-auto text-xs font-semibold text-gray-900">
               {item.value}
@@ -367,18 +348,15 @@ export function Overview({ db, showDialog, commit }) {
   const active = activeStudents(db);
 
   const attendees = (name) =>
-    active.filter(
-      (student) => attendanceFor(db, today, student) === name
-    ).length;
+    active.filter((student) => attendanceFor(db, today, student) === name)
+      .length;
 
   const present = attendees("Present");
   const absent = attendees("Absent");
   const leave = attendees("Leave");
   const late = attendees("Late");
 
-  const percent = active.length
-    ? ((present + late) / active.length) * 100
-    : 0;
+  const percent = active.length ? ((present + late) / active.length) * 100 : 0;
 
   const bills = sum(db.invoices, ({ amount }) => amount);
   const collected = sum(db.invoices, ({ paid }) => paid);
@@ -388,15 +366,12 @@ export function Overview({ db, showDialog, commit }) {
       label: month,
       a: month === "Dec" ? bills : billed,
       b: month === "Dec" ? collected : paid,
-    })
+    }),
   );
 
   const ceiling = Math.max(
     1000000,
-    ...points.map(
-      ({ a, b }) =>
-        Math.ceil(Math.max(a, b) / 100000) * 100000
-    )
+    ...points.map(({ a, b }) => Math.ceil(Math.max(a, b) / 100000) * 100000),
   );
 
   const statuses = [
@@ -406,14 +381,11 @@ export function Overview({ db, showDialog, commit }) {
     { label: "Late", value: late },
     {
       label: "Unmarked",
-      value: Math.max(
-        0,
-        active.length - present - absent - leave - late
-      ),
+      value: Math.max(0, active.length - present - absent - leave - late),
     },
   ].filter(
     ({ label, value }) =>
-      ["Present", "Absent", "Leave"].includes(label) || value
+      ["Present", "Absent", "Leave"].includes(label) || value,
   );
 
   const recent = [...db.students]
@@ -421,10 +393,7 @@ export function Overview({ db, showDialog, commit }) {
     .slice(0, 5);
 
   const events = (db.notices || [])
-    .filter(
-      (notice) =>
-        notice.status === "Published" && notice.date >= today
-    )
+    .filter((notice) => notice.status === "Published" && notice.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 4);
 
@@ -457,7 +426,6 @@ export function Overview({ db, showDialog, commit }) {
 
   return (
     <div className="space-y-6">
-
       {/* Page heading */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -471,9 +439,7 @@ export function Overview({ db, showDialog, commit }) {
         </div>
 
         <button
-          onClick={() =>
-            editSchoolRecord("students", db, showDialog, commit)
-          }
+          onClick={() => editSchoolRecord("students", db, showDialog, commit)}
           className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-amber-700"
         >
           <UsersRound size={17} />
@@ -493,7 +459,7 @@ export function Overview({ db, showDialog, commit }) {
         <MetricCard
           label="Staff members"
           value={number(
-            db.staff.filter(({ status }) => status === "Active").length
+            db.staff.filter(({ status }) => status === "Active").length,
           )}
           icon={GraduationCap}
           color="bg-purple-50 text-purple-700"
@@ -531,7 +497,6 @@ export function Overview({ db, showDialog, commit }) {
 
       {/* Recent admissions and events */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-
         {/* Recent admissions */}
         <Card
           title="Recent admissions"
@@ -619,12 +584,13 @@ export function Overview({ db, showDialog, commit }) {
                     <CalendarDays size={17} />
 
                     <span className="mt-0.5 text-[10px] font-semibold">
-                      {new Date(
-                        event.date + "T00:00:00"
-                      ).toLocaleDateString("en", {
-                        day: "2-digit",
-                        month: "short",
-                      })}
+                      {new Date(event.date + "T00:00:00").toLocaleDateString(
+                        "en",
+                        {
+                          day: "2-digit",
+                          month: "short",
+                        },
+                      )}
                     </span>
                   </div>
 
@@ -650,7 +616,6 @@ export function Overview({ db, showDialog, commit }) {
 
       {/* Academic Performance and Recent Activities */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-
         {/* Academic Performance */}
         <Card title="Academic performance">
           <div className="mb-5 grid grid-cols-2 gap-3">
@@ -674,7 +639,7 @@ export function Overview({ db, showDialog, commit }) {
                   ? (
                       academicPerformance.reduce(
                         (total, exam) => total + exam.average,
-                        0
+                        0,
                       ) / academicPerformance.length
                     ).toFixed(1) + "%"
                   : "—"}
@@ -702,9 +667,7 @@ export function Overview({ db, showDialog, commit }) {
                         {exam.average.toFixed(1)}%
                       </p>
 
-                      <p className="text-xs text-gray-500">
-                        Average
-                      </p>
+                      <p className="text-xs text-gray-500">Average</p>
                     </div>
                   </div>
 
@@ -794,34 +757,6 @@ export function Overview({ db, showDialog, commit }) {
           </div>
         </Card>
       </div>
-
-      {/* Quick actions */}
-      <Card title="Quick actions">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {quickActions.map(({ label, id, icon: Icon }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className="group flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-4 transition hover:border-amber-300 hover:bg-amber-50/50"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition group-hover:bg-amber-100 group-hover:text-amber-700">
-                  <Icon size={19} />
-                </div>
-
-                <span className="text-sm font-medium text-gray-700">
-                  {label}
-                </span>
-              </div>
-
-              <ArrowUpRight
-                size={16}
-                className="text-gray-400 transition group-hover:text-amber-700"
-              />
-            </a>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }

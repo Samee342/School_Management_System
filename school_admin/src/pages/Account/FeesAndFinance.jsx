@@ -539,6 +539,10 @@ export function FeesAndFinance() {
   const [selectedStudentForPay, setSelectedStudentForPay] = useState(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
+  // ---- Receipt state (NEW) ----
+  const [receiptPayment, setReceiptPayment] = useState(null);
+  const [savedReceiptIds, setSavedReceiptIds] = useState([]);
+
   const today = "2024-06-30";
 
   const total = sum(invoices, (i) => i.amount);
@@ -732,6 +736,13 @@ export function FeesAndFinance() {
       };
       return [newPayment, ...prev];
     });
+  };
+
+  // ---------- Save receipt (NEW) ----------
+  const saveReceipt = (paymentId) => {
+    setSavedReceiptIds((prev) =>
+      prev.includes(paymentId) ? prev : [...prev, paymentId],
+    );
   };
 
   return (
@@ -1247,12 +1258,13 @@ export function FeesAndFinance() {
                     <th className="px-4 py-3">Method</th>
                     <th className="px-4 py-3">Date</th>
                     <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Receipt</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {filteredPayments.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-4 py-12 text-center">
+                      <td colSpan={9} className="px-4 py-12 text-center">
                         <div className="flex flex-col items-center gap-2">
                           <Search size={24} className="text-gray-300" />
                           <p className="text-xs font-medium text-gray-500">
@@ -1299,6 +1311,21 @@ export function FeesAndFinance() {
                           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                             <CheckCircle2 size={10} /> Completed
                           </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={() => setReceiptPayment(p)}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-medium transition ${
+                              savedReceiptIds.includes(p.id)
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                            }`}
+                          >
+                            <Receipt size={10} />
+                            {savedReceiptIds.includes(p.id)
+                              ? "Saved Receipt"
+                              : "Generate Receipt"}
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -1633,6 +1660,109 @@ export function FeesAndFinance() {
                   setSelectedStudentForPay(null);
                 }}
               />
+            </div>
+          </div>
+        )}
+
+        {/* ============ RECEIPT PREVIEW MODAL (NEW) ============ */}
+        {receiptPayment && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            onClick={() => setReceiptPayment(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                    <Receipt size={18} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-gray-900">
+                      Payment Receipt
+                    </h3>
+                    <p className="text-[11px] text-gray-500">
+                      {receiptPayment.id}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setReceiptPayment(null)}
+                  className="rounded-md p-1 text-gray-400 hover:bg-gray-100"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="mt-5 rounded-lg border border-dashed border-gray-200 bg-gray-50/50 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-gray-500">Student</span>
+                  <span className="text-xs font-semibold text-gray-800">
+                    {receiptPayment.studentName}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-[11px] text-gray-500">
+                    Grade / Section
+                  </span>
+                  <span className="text-xs font-semibold text-gray-800">
+                    {receiptPayment.grade} · {receiptPayment.section}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-[11px] text-gray-500">Fee Head</span>
+                  <FeeHeadPill headId={receiptPayment.feeHead} />
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-[11px] text-gray-500">Method</span>
+                  <span className="text-xs font-semibold text-gray-800">
+                    {receiptPayment.method}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-[11px] text-gray-500">Date</span>
+                  <span className="text-xs font-semibold text-gray-800">
+                    {dateFmt(receiptPayment.date)}
+                  </span>
+                </div>
+                <div className="mt-3 border-t border-gray-200 pt-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-gray-700">
+                      Amount Paid
+                    </span>
+                    <span className="text-base font-bold text-emerald-600">
+                      {money(receiptPayment.amount)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  onClick={() => setReceiptPayment(null)}
+                  className="rounded-lg border border-gray-200 px-4 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    saveReceipt(receiptPayment.id);
+                    setReceiptPayment(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition ${
+                    savedReceiptIds.includes(receiptPayment.id)
+                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      : "bg-amber-600 hover:bg-amber-700"
+                  }`}
+                >
+                  <CheckCircle2 size={14} />
+                  {savedReceiptIds.includes(receiptPayment.id)
+                    ? "Saved"
+                    : "Save Receipt"}
+                </button>
+              </div>
             </div>
           </div>
         )}
