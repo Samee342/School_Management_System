@@ -98,9 +98,6 @@ const Login = () => {
 
     // Navigate according to role
     navigate(matchedUser.dashboard, { replace: true });
-
-    // Navigate according to user role
-    navigate(matchedUser.dashboard);
   };
 
   return (

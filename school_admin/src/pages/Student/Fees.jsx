@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Wallet,
   CreditCard,
@@ -14,6 +14,8 @@ import { invoiceStatus } from "../../school-model";
 
 export default function StudentFees({ db }) {
   const { selectedChildId } = useOutletContext();
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+
   // Temporary student selection until login is connected
   const student = db?.students?.find((item) => item.id === selectedChildId);
 
@@ -257,11 +259,7 @@ export default function StudentFees({ db }) {
                       <td className="px-5 py-4">
                         {Number(invoice.amount) > Number(invoice.paid || 0) ? (
                           <button
-                            onClick={() => {
-                              alert(
-                                "Online payment will be connected with eSewa/Khalti.",
-                              );
-                            }}
+                            onClick={() => setSelectedInvoice(invoice)}
                             className="rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-600"
                           >
                             Pay Now
@@ -346,6 +344,99 @@ export default function StudentFees({ db }) {
           </div>
         )}
       </div>
+      {selectedInvoice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-800">
+                Pay Fee Invoice
+              </h2>
+
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                className="text-xl text-slate-400 hover:text-slate-700"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="space-y-4 rounded-xl bg-slate-50 p-4">
+              <div>
+                <p className="text-xs text-slate-500">Student</p>
+                <p className="font-semibold text-slate-800">{student.name}</p>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-500">Invoice</p>
+                <p className="font-semibold text-slate-800">
+                  {selectedInvoice.id}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-500">Fee Head</p>
+                <p className="font-semibold text-slate-800">
+                  {selectedInvoice.head}
+                </p>
+              </div>
+
+              <div className="border-t border-slate-200 pt-3">
+                <p className="text-xs text-slate-500">Outstanding Amount</p>
+                <p className="text-2xl font-bold text-amber-600">
+                  {formatAmount(
+                    Number(selectedInvoice.amount) -
+                      Number(selectedInvoice.paid || 0),
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <p className="mb-3 text-sm font-medium text-slate-700">
+                Payment Method
+              </p>
+
+              <div className="flex items-center gap-3 rounded-xl border-2 border-green-500 bg-green-50 p-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white">
+                  <span className="font-bold text-green-600">eS</span>
+                </div>
+
+                <div>
+                  <p className="font-semibold text-slate-800">eSewa</p>
+                  <p className="text-xs text-slate-500">
+                    Online digital payment
+                  </p>
+                </div>
+
+                <span className="ml-auto text-sm font-semibold text-green-600">
+                  Selected
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                className="flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                disabled
+                title="Waiting for Django eSewa integration"
+                className="flex-1 cursor-not-allowed rounded-lg bg-slate-300 px-4 py-3 text-sm font-semibold text-slate-600"
+              >
+                Continue to eSewa
+              </button>
+            </div>
+
+            <p className="mt-3 text-center text-xs text-slate-400">
+              Secure payment will be enabled after backend integration.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
